@@ -5,6 +5,7 @@ import CategoryLine from '../components/notice/CategoryLine'
 import DeadlineBadge from '../components/notice/DeadlineBadge'
 import ExternalLink from '../components/notice/ExternalLink'
 import NoticeCard from '../components/notice/NoticeCard'
+import ProgramInfo from '../components/notice/ProgramInfo'
 import SectionTitle from '../components/ui/SectionTitle'
 import { getNow } from '../data/now'
 import { useNotices } from '../data/queries'
@@ -14,8 +15,7 @@ import { selectProfile, useProfileStore } from '../stores/profileStore'
 
 const displayUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '')
 
-const formatPosted = (date: string | null) => {
-  if (!date) return null
+const formatPosted = (date: string) => {
   const [, m, d] = date.split('-').map(Number)
   return `${m}.${d} 게시`
 }
@@ -77,10 +77,12 @@ export default function NoticeDetailPage() {
         </div>
         <h1 className="text-heading font-bold">{notice.title}</h1>
         <div className="flex flex-col gap-1">
-          <p className="text-caption text-text-sub">
-            {[formatPosted(notice.postedAt), notice.source.name].filter(Boolean).join(' · ')}
-          </p>
-          <ExternalLink href={notice.source.url}>{displayUrl(notice.source.url)}</ExternalLink>
+          {notice.postedAt && (
+            <p className="text-caption text-text-sub">{formatPosted(notice.postedAt)}</p>
+          )}
+          <ExternalLink href={notice.source.url}>
+            <span className="break-all">{displayUrl(notice.source.url)}</span>
+          </ExternalLink>
         </div>
         {isRestricted(notice, profile) && notice.restriction && (
           <p className="self-start rounded-sm border border-line-strong px-1.5 text-caption">
@@ -92,10 +94,35 @@ export default function NoticeDetailPage() {
       <ApplicationInfo notice={notice} now={now} />
 
       <div className="flex flex-col gap-2">
+        <p className="rounded-lg bg-fill p-4 text-body">
+          신청 방법과 혜택은 원본 공지에서 확인해 주세요.
+        </p>
         <ExternalLink href={notice.source.url} variant="primary">
           원본 공지 보기
         </ExternalLink>
+        {notice.otherUrls?.map((url) => (
+          <ExternalLink key={url} href={url} variant="secondary">
+            같은 내용의 다른 게시물
+          </ExternalLink>
+        ))}
       </div>
+
+      <ProgramInfo notice={notice} />
+
+      {notice.attachments && (
+        <section>
+          <SectionTitle title="첨부파일" count={notice.attachments.length} />
+          <ul>
+            {notice.attachments.map((file) => (
+              <li key={file.url} className="border-b border-line py-3.5">
+                <ExternalLink href={file.url}>
+                  <span className="break-all">{file.name}</span>
+                </ExternalLink>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section>
