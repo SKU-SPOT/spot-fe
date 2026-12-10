@@ -21,7 +21,7 @@ export default function AlertsPage() {
   const now = getNow()
   const today = toDateKey(now)
 
-  const list = data ? buildAlerts(data, profile, alerts, now) : []
+  const list = data ? buildAlerts(data.notices, profile, alerts, now) : []
 
   let content
   if (isPending) content = <div aria-busy="true" className="h-40 rounded bg-fill" />
