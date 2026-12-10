@@ -1,0 +1,40 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { selectProfile, useProfileStore } from './profileStore'
+
+describe('useProfileStore', () => {
+  beforeEach(() => useProfileStore.getState().reset())
+
+  it('키워드를 눌러서 추가하고 다시 누르면 뺀다', () => {
+    const { toggleKeyword } = useProfileStore.getState()
+    toggleKeyword('장학금')
+    toggleKeyword('공모전')
+    expect(useProfileStore.getState().keywords).toEqual(['장학금', '공모전'])
+    toggleKeyword('장학금')
+    expect(useProfileStore.getState().keywords).toEqual(['공모전'])
+  })
+
+  it('알림 설정은 바꾼 항목만 덮어쓴다', () => {
+    useProfileStore.getState().setAlerts({ push: true })
+    expect(useProfileStore.getState().alerts).toEqual({
+      push: true,
+      newNotice: true,
+      deadline3: true,
+      deadline1: true,
+    })
+  })
+
+  it('저장한 정보 지우기는 처음 상태로 돌린다', () => {
+    const s = useProfileStore.getState()
+    s.setProfile({ department: '소프트웨어학과', grade: 2, semester: 2 })
+    s.finishOnboarding()
+    s.reset()
+    const after = useProfileStore.getState()
+    expect(selectProfile(after)).toEqual({
+      department: null,
+      grade: null,
+      semester: null,
+      keywords: [],
+    })
+    expect(after.onboarded).toBe(false)
+  })
+})
