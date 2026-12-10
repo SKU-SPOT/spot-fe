@@ -24,7 +24,7 @@ export default function NoticeCard({ notice, now, restricted = false }: Props) {
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <CategoryLine notice={notice} />
         <h3 className="text-body font-medium">{notice.title}</h3>
-        <p className="text-caption text-text-sub">{targetText}</p>
+        <p className="line-clamp-2 text-caption text-text-sub">{targetText}</p>
         {restricted && notice.restriction && (
           <p className="mt-1 self-start rounded-sm border border-line-strong px-1.5 text-caption">
             대상 제한 {notice.restriction.text}
