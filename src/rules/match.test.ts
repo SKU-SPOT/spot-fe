@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Notice } from '../types/notice'
 import type { Profile } from '../types/profile'
-import { isRecommended, isRestricted, splitByProfile } from './match'
+import { isRecommended, isRestricted, needsDepartmentCheck, splitByProfile } from './match'
 
 const notice = (p: Partial<Notice>): Notice => ({
   id: '1',
@@ -53,6 +53,23 @@ describe('isRestricted', () => {
       },
     })
     expect(isRestricted(college, profile())).toBe(false)
+  })
+})
+
+describe('needsDepartmentCheck', () => {
+  const college = notice({
+    restriction: { departments: ['경영학부'], colleges: ['이공대학'], text: '이공대학, 경영학부' },
+  })
+
+  it('단과대 제한이 있고 내 학과가 따로 적혀 있지 않으면 확인 필요', () => {
+    expect(needsDepartmentCheck(college, profile())).toBe(true)
+    expect(needsDepartmentCheck(college, profile({ department: '경영학부' }))).toBe(false)
+    expect(needsDepartmentCheck(college, profile({ department: null }))).toBe(false)
+  })
+
+  it('단과대 제한이 없으면 확인하지 않는다', () => {
+    const dept = notice({ restriction: { departments: ['경영학부'], text: '경영학부' } })
+    expect(needsDepartmentCheck(dept, profile())).toBe(false)
   })
 })
 

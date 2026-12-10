@@ -21,6 +21,13 @@ export function isRestricted(notice: Notice, profile: Profile): boolean {
   return false
 }
 
+/** 단과대 단위 제한이 있어 내 학과가 대상인지 원문에서 확인해야 하는 경우 */
+export function needsDepartmentCheck(notice: Notice, profile: Profile): boolean {
+  const r = notice.restriction
+  if (!r?.colleges || profile.department === null) return false
+  return !r.departments?.includes(profile.department)
+}
+
 export function matchesKeywords(notice: Notice, keywords: string[]): boolean {
   return notice.categories.some((category) => keywords.includes(category))
 }
