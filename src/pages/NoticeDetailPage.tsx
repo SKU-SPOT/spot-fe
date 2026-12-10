@@ -47,7 +47,7 @@ export default function NoticeDetailPage() {
     )
   }
 
-  const notice = data?.find((n) => n.id === id)
+  const notice = data?.notices.find((n) => n.id === id)
 
   if (isError || !notice) {
     return (
@@ -64,7 +64,7 @@ export default function NoticeDetailPage() {
   }
 
   const related = notice.seriesId
-    ? data.filter((n) => n.seriesId === notice.seriesId && n.id !== notice.id)
+    ? data.notices.filter((n) => n.seriesId === notice.seriesId && n.id !== notice.id)
     : []
 
   return (

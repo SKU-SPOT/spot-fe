@@ -6,6 +6,7 @@ import NoticeToolbar from '../components/notice/NoticeToolbar'
 import Button from '../components/ui/Button'
 import { getNow } from '../data/now'
 import { useNotices } from '../data/queries'
+import { formatDate } from '../rules/date'
 import { useNoticeFilters } from '../hooks/useNoticeFilters'
 import { applyFilters, isFiltering } from '../rules/filter'
 import { splitByProfile } from '../rules/match'
@@ -43,7 +44,7 @@ export default function NoticeListPage() {
     )
   }
 
-  const visible = applyFilters(data, filters, profile, now)
+  const visible = applyFilters(data.notices, filters, profile, now)
   const filtering = isFiltering(filters)
   const hasKeywords = profile.keywords.length > 0
   const { mine, others } = splitByProfile(visible, profile)
@@ -51,7 +52,9 @@ export default function NoticeListPage() {
   return (
     <div className="flex flex-col gap-4">
       {toolbar}
-      <p className="text-caption text-text-sub">{visible.length}건 · 하루 한 번 갱신</p>
+      <p className="text-caption text-text-sub">
+        {visible.length}건 · {formatDate(data.collectedAt)} 수집
+      </p>
 
       {filtering ? (
         visible.length > 0 ? (

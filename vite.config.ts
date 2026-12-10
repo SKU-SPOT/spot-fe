@@ -35,6 +35,12 @@ export default defineConfig({
         importScripts: ['push-sw.js'],
         runtimeCaching: [
           {
+            // 공지 데이터는 새로 받되, 오프라인이면 마지막으로 받은 목록을 보여 준다.
+            urlPattern: ({ url }) => url.pathname.endsWith('/data/notices.json'),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'notice-data', networkTimeoutSeconds: 5 },
+          },
+          {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/,
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'google-fonts-css' },
