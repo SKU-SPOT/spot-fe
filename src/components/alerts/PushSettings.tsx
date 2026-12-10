@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePushPermission } from '../../hooks/usePushPermission'
 import { needsInstallForPush } from '../../lib/platform'
+import { hasPushServer } from '../../lib/push'
 import { ALERT_LABEL } from '../../rules/alerts'
 import { useProfileStore } from '../../stores/profileStore'
 import Chip from '../ui/Chip'
@@ -16,7 +17,39 @@ const KIND_LABEL = {
   deadline1: ALERT_LABEL.deadline1,
 }
 
-export default function PushSettings() {
+function KindChips() {
+  const alerts = useProfileStore(useShallow((s) => s.alerts))
+  const setAlerts = useProfileStore((s) => s.setAlerts)
+  return (
+    <div role="group" aria-label="받을 알림" className="flex flex-wrap gap-2">
+      {KINDS.map((k) => (
+        <Chip
+          key={k}
+          label={KIND_LABEL[k]}
+          selected={alerts[k]}
+          onClick={() => setAlerts({ [k]: !alerts[k] })}
+        />
+      ))}
+    </div>
+  )
+}
+
+/** 푸시를 받을 서버가 없을 때. 알림 종류만 골라 아래 목록에 반영한다. */
+function KindSettings() {
+  return (
+    <section className="flex flex-col gap-3.5 rounded-lg border border-line p-4">
+      <div className="flex flex-col gap-0.5">
+        <h2 className="text-body font-medium">받을 알림</h2>
+        <p className="text-caption text-text-sub">
+          푸시 알림은 준비 중입니다. 아래 목록에서 확인해 주세요.
+        </p>
+      </div>
+      <KindChips />
+    </section>
+  )
+}
+
+function PushToggle() {
   const alerts = useProfileStore(useShallow((s) => s.alerts))
   const setAlerts = useProfileStore((s) => s.setAlerts)
   const { permission, request } = usePushPermission()
@@ -61,20 +94,16 @@ export default function PushSettings() {
           수 있습니다.
         </p>
       ) : (
-        <div role="group" aria-label="받을 알림" className="flex flex-wrap gap-2">
-          {KINDS.map((k) => (
-            <Chip
-              key={k}
-              label={KIND_LABEL[k]}
-              selected={alerts[k]}
-              onClick={() => setAlerts({ [k]: !alerts[k] })}
-            />
-          ))}
-        </div>
+        <KindChips />
       )}
 
       {sheet === 'permission' && <PermissionSheet onAllow={allow} onClose={() => setSheet(null)} />}
       {sheet === 'install' && <InstallSheet onClose={() => setSheet(null)} />}
     </section>
   )
+}
+
+/** 서버가 설정되어 있으면 푸시 켜기, 없으면 알림 종류만 고른다. */
+export default function PushSettings() {
+  return hasPushServer() ? <PushToggle /> : <KindSettings />
 }
