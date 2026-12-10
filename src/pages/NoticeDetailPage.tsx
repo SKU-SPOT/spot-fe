@@ -6,11 +6,11 @@ import DeadlineBadge from '../components/notice/DeadlineBadge'
 import ExternalLink from '../components/notice/ExternalLink'
 import NoticeCard from '../components/notice/NoticeCard'
 import ProgramInfo from '../components/notice/ProgramInfo'
+import RestrictionTag from '../components/notice/RestrictionTag'
 import SectionTitle from '../components/ui/SectionTitle'
 import { getNow } from '../data/now'
 import { useNotices } from '../data/queries'
 import { getDeadlineView } from '../rules/deadline'
-import { isRestricted } from '../rules/match'
 import { selectProfile, useProfileStore } from '../stores/profileStore'
 
 const displayUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '')
@@ -84,11 +84,7 @@ export default function NoticeDetailPage() {
             <span className="break-all">{displayUrl(notice.source.url)}</span>
           </ExternalLink>
         </div>
-        {isRestricted(notice, profile) && notice.restriction && (
-          <p className="self-start rounded-sm border border-line-strong px-1.5 text-caption">
-            대상 제한 {notice.restriction.text}
-          </p>
-        )}
+        <RestrictionTag notice={notice} profile={profile} />
       </div>
 
       <ApplicationInfo notice={notice} now={now} />
@@ -130,7 +126,7 @@ export default function NoticeDetailPage() {
           <ul>
             {related.map((n) => (
               <li key={n.id}>
-                <NoticeCard notice={n} now={now} />
+                <NoticeCard notice={n} now={now} profile={profile} />
               </li>
             ))}
           </ul>
