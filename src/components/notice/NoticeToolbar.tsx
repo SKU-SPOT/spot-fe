@@ -6,6 +6,8 @@ import Chip from '../ui/Chip'
 type Props = {
   filters: NoticeFilters
   onChange: (patch: Partial<NoticeFilters>) => void
+  /** 분류된 공지가 없으면 분야 필터를 숨긴다. */
+  showCategories: boolean
 }
 
 const SCOPES: { value: ScopeFilter; label: string }[] = [
@@ -14,7 +16,7 @@ const SCOPES: { value: ScopeFilter; label: string }[] = [
   { value: 'external', label: '외부' },
 ]
 
-export default function NoticeToolbar({ filters, onChange }: Props) {
+export default function NoticeToolbar({ filters, onChange, showCategories }: Props) {
   const [open, setOpen] = useState(false)
   const activeCount =
     filters.categories.length + Number(filters.hideRestricted) + Number(filters.showClosed)
@@ -78,19 +80,21 @@ export default function NoticeToolbar({ filters, onChange }: Props) {
 
       {open && (
         <div id="notice-filter-panel" className="flex flex-col gap-4 rounded-lg bg-fill p-4">
-          <fieldset>
-            <legend className="mb-2 text-body font-medium">분야</legend>
-            <div className="flex flex-wrap gap-2">
-              {KEYWORDS.map((k) => (
-                <Chip
-                  key={k}
-                  label={k}
-                  selected={filters.categories.includes(k)}
-                  onClick={() => toggleCategory(k)}
-                />
-              ))}
-            </div>
-          </fieldset>
+          {showCategories && (
+            <fieldset>
+              <legend className="mb-2 text-body font-medium">분야</legend>
+              <div className="flex flex-wrap gap-2">
+                {KEYWORDS.map((k) => (
+                  <Chip
+                    key={k}
+                    label={k}
+                    selected={filters.categories.includes(k)}
+                    onClick={() => toggleCategory(k)}
+                  />
+                ))}
+              </div>
+            </fieldset>
+          )}
           <label className="flex items-center gap-2 text-body">
             <input
               type="checkbox"
