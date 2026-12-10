@@ -11,11 +11,14 @@ export type PushRegistration = {
   alerts: Pick<AlertSettings, 'newNotice' | 'deadline3' | 'deadline1'>
 }
 
-/** 서버 주소와 키가 있고 브라우저가 푸시를 지원하는지 */
+/** 구독을 받을 서버 주소와 키가 설정되어 있는지 */
+export function hasPushServer(): boolean {
+  return Boolean(API_URL && VAPID_PUBLIC_KEY)
+}
+
+/** 서버가 있고 브라우저가 푸시를 지원하는지 */
 export function isPushAvailable(): boolean {
-  return (
-    Boolean(API_URL && VAPID_PUBLIC_KEY) && 'serviceWorker' in navigator && 'PushManager' in window
-  )
+  return hasPushServer() && 'serviceWorker' in navigator && 'PushManager' in window
 }
 
 function toUint8Array(base64: string): Uint8Array<ArrayBuffer> {
