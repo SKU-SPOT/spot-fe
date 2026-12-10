@@ -67,3 +67,12 @@ export function addDays(value: string, n: number): string {
   const d = new Date(Date.UTC(p.year, p.month - 1, p.day + n))
   return d.toISOString().slice(0, 10)
 }
+
+/** '12.4(금)', '11.3(화) ~ 11.20(금)', 끝이나 시작만 있으면 '~ 11.20(금)', '11.3(화) ~' */
+export function formatRange(start?: string, end?: string): string | null {
+  if (start && end)
+    return start === end ? formatDate(start) : `${formatDate(start)} ~ ${formatDate(end)}`
+  if (end) return `~ ${formatDate(end)}`
+  if (start) return `${formatDate(start)} ~`
+  return null
+}

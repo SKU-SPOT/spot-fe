@@ -1,5 +1,5 @@
 import type { PeriodInfo } from '../types/notice'
-import { daysUntil, endOf, formatDate, startOf } from './date'
+import { daysUntil, endOf, formatDate, formatRange, startOf } from './date'
 
 /** 마감 강조색은 마감까지 이 일수 이하일 때만 쓴다. */
 export const DEADLINE_SOON_DAYS = 3
@@ -52,8 +52,7 @@ export function getDeadlineView(period: PeriodInfo, now: Date): DeadlineView {
 export function getPeriodText(period: PeriodInfo): string | null {
   const { deadline, start } = period
   if (deadline.kind === 'none') return null
-  const end = formatDate(deadline.at)
-  return start ? `${formatDate(start)} ~ ${end}` : `~ ${end}`
+  return formatRange(start, deadline.at)
 }
 
 export type RecruitStatus = '모집 예정' | '모집 중' | '마감 전' | '마감' | '기한 확인 필요'

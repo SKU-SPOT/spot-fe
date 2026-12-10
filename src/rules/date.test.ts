@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { daysUntil, endOf, formatDate } from './date'
+import { daysUntil, endOf, formatDate, formatRange } from './date'
 
 // 2026-12-02 10:00 (한국 시간)
 const now = new Date('2026-12-02T01:00:00Z')
@@ -24,6 +24,16 @@ describe('endOf', () => {
 
   it('시간이 있으면 그 시각까지로 본다', () => {
     expect(endOf('2027-01-07T18:00').toISOString()).toBe('2027-01-07T09:00:59.000Z')
+  })
+})
+
+describe('formatRange', () => {
+  it('시작일과 끝 날짜로 기간을 쓴다', () => {
+    expect(formatRange('2026-11-03', '2026-11-20')).toBe('11.3(화) ~ 11.20(금)')
+    expect(formatRange('2026-12-04', '2026-12-04')).toBe('12.4(금)')
+    expect(formatRange(undefined, '2026-11-20')).toBe('~ 11.20(금)')
+    expect(formatRange('2026-11-03')).toBe('11.3(화) ~')
+    expect(formatRange()).toBeNull()
   })
 })
 
