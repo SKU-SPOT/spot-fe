@@ -2,7 +2,7 @@ import type { AlertSettings } from '../stores/profileStore'
 import type { Notice } from '../types/notice'
 import type { Profile } from '../types/profile'
 import { addDays, endOf, toDateKey } from './date'
-import { isRecommended } from './match'
+import { hasCategories, isRecommended, isRestricted } from './match'
 
 export type AlertKind = 'new' | 'deadline3' | 'deadline1'
 
@@ -27,6 +27,7 @@ type Settings = Pick<AlertSettings, 'newNotice' | 'deadline3' | 'deadline1'>
 
 /**
  * 내 조건에 맞는 공지(관심 키워드 일치, 제한에 걸리지 않음)로 알림 목록을 만든다.
+ * 분야 분류가 아직 없으면 키워드로 고를 수 없으므로 학과·학년 제한만 본다.
  * 새 공지 알림은 게시일이 있는 공지만, 마감 알림은 확인 필요 표시가 없는 날짜만 만든다.
  */
 export function buildAlerts(
@@ -39,9 +40,12 @@ export function buildAlerts(
   const from = addDays(today, -(ALERT_DAYS - 1))
   const inRange = (date: string) => date >= from && date <= today
   const items: AlertItem[] = []
+  const classified = hasCategories(notices)
+  const matches = (n: Notice) =>
+    classified ? isRecommended(n, profile) : !isRestricted(n, profile)
 
   for (const notice of notices) {
-    if (!isRecommended(notice, profile)) continue
+    if (!matches(notice)) continue
 
     if (settings.newNotice && notice.postedAt && inRange(notice.postedAt)) {
       items.push({ id: `${notice.id}-new`, kind: 'new', notice, date: notice.postedAt })

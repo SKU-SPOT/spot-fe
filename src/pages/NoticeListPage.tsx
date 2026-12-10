@@ -9,7 +9,7 @@ import { useNotices } from '../data/queries'
 import { formatDate } from '../rules/date'
 import { useNoticeFilters } from '../hooks/useNoticeFilters'
 import { applyFilters, isFiltering } from '../rules/filter'
-import { splitByProfile } from '../rules/match'
+import { hasCategories, splitByProfile } from '../rules/match'
 import { selectProfile, useProfileStore } from '../stores/profileStore'
 
 export default function NoticeListPage() {
@@ -18,7 +18,8 @@ export default function NoticeListPage() {
   const { filters, update, clear } = useNoticeFilters()
   const now = getNow()
 
-  const toolbar = <NoticeToolbar filters={filters} onChange={update} />
+  const classified = data ? hasCategories(data.notices) : false
+  const toolbar = <NoticeToolbar filters={filters} onChange={update} showCategories={classified} />
 
   if (isPending) {
     return (
@@ -52,9 +53,16 @@ export default function NoticeListPage() {
   return (
     <div className="flex flex-col gap-4">
       {toolbar}
-      <p className="text-caption text-text-sub">
-        {visible.length}건 · {formatDate(data.collectedAt)} 수집
-      </p>
+      <div className="flex flex-col gap-1">
+        <p className="text-caption text-text-sub">
+          {visible.length}건 · {formatDate(data.collectedAt)} 수집
+        </p>
+        {!classified && (
+          <p className="text-caption text-text-sub">
+            공지 분야 분류가 준비되면 관심 키워드 공지를 먼저 보여 드립니다.
+          </p>
+        )}
+      </div>
 
       {filtering ? (
         visible.length > 0 ? (
@@ -67,6 +75,8 @@ export default function NoticeListPage() {
             </Button>
           </div>
         )
+      ) : !classified ? (
+        <NoticeSection title="전체 공지" notices={visible} profile={profile} now={now} />
       ) : hasKeywords ? (
         <>
           <NoticeSection title="내 키워드 공지" notices={mine} profile={profile} now={now} />

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { Notice } from '../types/notice'
 import type { Profile } from '../types/profile'
-import { isRecommended, isRestricted, needsDepartmentCheck, splitByProfile } from './match'
+import {
+  hasCategories,
+  isRecommended,
+  isRestricted,
+  needsDepartmentCheck,
+  splitByProfile,
+} from './match'
 
 const notice = (p: Partial<Notice>): Notice => ({
   id: '1',
@@ -84,6 +90,13 @@ describe('isRecommended', () => {
 
   it('보조 분야가 맞아도 추천', () => {
     expect(isRecommended(notice({ categories: ['봉사', '공모전'] }), profile())).toBe(true)
+  })
+})
+
+describe('hasCategories', () => {
+  it('분야가 붙은 공지가 하나라도 있어야 분류된 것으로 본다', () => {
+    expect(hasCategories([notice({ categories: [] })])).toBe(false)
+    expect(hasCategories([notice({ categories: [] }), notice({})])).toBe(true)
   })
 })
 
