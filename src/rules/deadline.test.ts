@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { PeriodInfo } from '../types/notice'
-import { canAlertDeadline, getDeadlineView, getRecruitStatus, isClosed } from './deadline'
+import {
+  canAlertDeadline,
+  compareByDeadline,
+  getDeadlineView,
+  getRecruitStatus,
+  isClosed,
+} from './deadline'
 
 const now = new Date('2026-12-02T01:00:00Z') // 12.2 10:00 KST
 
@@ -81,5 +87,21 @@ describe('canAlertDeadline', () => {
     expect(canAlertDeadline(period({ deadline: { kind: 'date', at: '2026-12-28' } }))).toBe(true)
     expect(canAlertDeadline(period({ deadline: { kind: 'unclear', text: '선착순' } }))).toBe(false)
     expect(canAlertDeadline(period({ deadline: { kind: 'none' } }))).toBe(false)
+  })
+})
+
+describe('compareByDeadline', () => {
+  it('마감이 가까운 순으로 두고 날짜가 없는 공지는 뒤로 보낸다', () => {
+    const list = [
+      period({ deadline: { kind: 'unclear', text: '선착순' } }),
+      period({ deadline: { kind: 'date', at: '2026-12-28' } }),
+      period({ deadline: { kind: 'date', at: '2026-12-06' } }),
+    ]
+    const sorted = [...list].sort(compareByDeadline).map((p) => p.deadline)
+    expect(sorted).toEqual([
+      { kind: 'date', at: '2026-12-06' },
+      { kind: 'date', at: '2026-12-28' },
+      { kind: 'unclear', text: '선착순' },
+    ])
   })
 })
