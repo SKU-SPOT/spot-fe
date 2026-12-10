@@ -54,3 +54,16 @@ export function formatDate(value: string, { withTime = false } = {}): string {
   if (!withTime || !p.hasTime) return date
   return `${date} ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`
 }
+
+/** 한국 날짜 'YYYY-MM-DD' */
+export function toDateKey(now: Date): string {
+  const p = kstParts(now)
+  return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`
+}
+
+/** 'YYYY-MM-DD'(시간이 붙어 있어도 됨)에서 n일 더한 날짜 */
+export function addDays(value: string, n: number): string {
+  const p = parse(value)
+  const d = new Date(Date.UTC(p.year, p.month - 1, p.day + n))
+  return d.toISOString().slice(0, 10)
+}
