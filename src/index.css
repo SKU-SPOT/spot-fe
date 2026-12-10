@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-text: #151a17;
+  --color-text-sub: #5a635e;
+  --color-text-inverse: #ffffff;
+  --color-line: #dce3df;
+  --color-line-strong: #87928c;
+  --color-bg: #ffffff;
+  --color-fill: #f0f4f1;
+  --color-primary: #247857;
+  --color-urgent: #c2370c; /* 마감 3일 이내에만 사용 */
+
+  --font-sans: 'Noto Sans KR', 'Apple SD Gothic Neo', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-text antialiased;
+  }
+}
