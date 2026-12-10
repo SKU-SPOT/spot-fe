@@ -20,4 +20,4 @@ export const SEMESTERS = [1, 2] as const
  * 학과 목록. 공지 분류에서 쓰는 학과 이름과 같아야 제한 공지를 거를 수 있으므로
  * 분류 기준이 정해지면 그 목록을 그대로 넣는다.
  */
-export const DEPARTMENTS: string[] = []
+export const DEPARTMENTS: string[] = ['소프트웨어학과']
