@@ -6,12 +6,20 @@ import NoticeListPage from '../pages/NoticeListPage'
 import OnboardingPage from '../pages/OnboardingPage'
 import ProfilePage from '../pages/ProfilePage'
 import AppLayout from './AppLayout'
+import OnboardingGate from './OnboardingGate'
 
 export const router = createBrowserRouter([
   {
     element: <AppLayout />,
     children: [
-      { path: '/', element: <NoticeListPage /> },
+      {
+        path: '/',
+        element: (
+          <OnboardingGate>
+            <NoticeListPage />
+          </OnboardingGate>
+        ),
+      },
       { path: '/notices/:id', element: <NoticeDetailPage /> },
       { path: '/alerts', element: <AlertsPage /> },
       { path: '/profile', element: <ProfilePage /> },
