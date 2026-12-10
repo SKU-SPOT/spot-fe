@@ -55,6 +55,15 @@ npm run dev
 | `npm run format:check` | 서식 검사            |
 | `npm run test`         | Vitest 테스트        |
 
+## 환경 변수
+
+`.env.example`을 복사해 `.env`를 만듭니다. 값이 없으면 푸시 구독 없이 동작합니다.
+
+| 이름                    | 설명                           |
+| ----------------------- | ------------------------------ |
+| `VITE_PUSH_API_URL`     | 푸시 구독을 저장하는 서버 주소 |
+| `VITE_VAPID_PUBLIC_KEY` | 웹 푸시 VAPID 공개 키          |
+
 ## 폴더 구조
 
 ```
