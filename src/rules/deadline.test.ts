@@ -4,7 +4,9 @@ import {
   canAlertDeadline,
   compareByDeadline,
   getDeadlineView,
+  getPeriodText,
   getRecruitStatus,
+  getUncertainReasons,
   isClosed,
 } from './deadline'
 
@@ -31,29 +33,57 @@ describe('getDeadlineView', () => {
     const view = (at: string) => getDeadlineView(period({ deadline: { kind: 'date', at } }), now)
     expect(view('2026-12-05')).toMatchObject({ label: 'D-3', soon: true })
     expect(view('2026-12-06')).toMatchObject({ label: 'D-4', soon: false })
-    expect(view('2026-12-02T23:59')).toMatchObject({ label: 'D-day', soon: true })
+    expect(view('2026-12-02')).toMatchObject({ label: 'D-day', soon: true })
   })
 
   it('마감 시각이 지나면 마감으로 표시한다', () => {
-    const view = getDeadlineView(
-      period({ deadline: { kind: 'date', at: '2026-12-02T09:00' } }),
-      now,
-    )
-    expect(view).toEqual({ kind: 'closed', label: '마감', date: '12.2(수)' })
+    const view = getDeadlineView(period({ deadline: { kind: 'date', at: '2026-12-01' } }), now)
+    expect(view).toEqual({ kind: 'closed', label: '마감', date: '12.1(화)' })
   })
 
-  it('선착순처럼 날짜가 없으면 원문 표현을 그대로 쓰고 D-day를 만들지 않는다', () => {
-    expect(getDeadlineView(period({ deadline: { kind: 'unclear', text: '선착순' } }), now)).toEqual(
-      { kind: 'check', label: '선착순', date: '원문 확인' },
-    )
-  })
-
-  it('기한 안내가 없으면 기한 안내 없음으로 표시한다', () => {
-    expect(getDeadlineView(period({ status: 'missing' }), now)).toEqual({
+  it('확인 필요가 붙은 날짜는 D-day 없이 날짜만 보여 준다', () => {
+    const deadline = { kind: 'uncertain', at: '2026-12-04', reasons: ['OCR 마감일'] } as const
+    expect(getDeadlineView(period({ deadline }), now)).toEqual({
       kind: 'check',
-      label: '기한 안내 없음',
+      label: '기한 확인 필요',
+      date: '12.4(금)',
+    })
+  })
+
+  it('확인 필요가 붙은 날짜도 지나면 마감', () => {
+    const deadline = { kind: 'uncertain', at: '2026-11-20', reasons: ['마감일 추정'] } as const
+    expect(getDeadlineView(period({ deadline }), now)).toMatchObject({ kind: 'closed' })
+  })
+
+  it('마감일을 못 찾으면 원문 확인으로 표시한다', () => {
+    expect(getDeadlineView(period({ status: 'unverified' }), now)).toEqual({
+      kind: 'check',
+      label: '기한 확인 필요',
       date: '원문 확인',
     })
+  })
+})
+
+describe('getUncertainReasons', () => {
+  it('확인 필요 값을 풀어 쓴다', () => {
+    const deadline = {
+      kind: 'uncertain',
+      at: '2026-12-04',
+      reasons: ['마감일 지남', 'OCR 마감일'],
+    } as const
+    expect(getUncertainReasons(period({ deadline }))).toEqual([
+      '게시일보다 이른 날짜',
+      '포스터 이미지에서 읽은 날짜',
+    ])
+  })
+})
+
+describe('getPeriodText', () => {
+  it('시작일이 없으면 마감일만 쓴다', () => {
+    const deadline = { kind: 'date', at: '2026-12-28' } as const
+    expect(getPeriodText(period({ start: '2026-12-01', deadline }))).toBe('12.1(화) ~ 12.28(월)')
+    expect(getPeriodText(period({ deadline }))).toBe('~ 12.28(월)')
+    expect(getPeriodText(period({}))).toBeNull()
   })
 })
 
@@ -75,17 +105,18 @@ describe('getRecruitStatus', () => {
     expect(isClosed(period({ deadline: past }), now)).toBe(true)
   })
 
-  it('날짜가 없으면 기한 확인 필요', () => {
-    expect(getRecruitStatus(period({ deadline: { kind: 'unclear', text: '선착순' } }), now)).toBe(
-      '기한 확인 필요',
-    )
+  it('날짜가 없거나 확인이 필요하면 기한 확인 필요', () => {
+    const uncertain = { kind: 'uncertain', at: '2026-12-28', reasons: ['OCR 마감일'] } as const
+    expect(getRecruitStatus(period({}), now)).toBe('기한 확인 필요')
+    expect(getRecruitStatus(period({ deadline: uncertain }), now)).toBe('기한 확인 필요')
   })
 })
 
 describe('canAlertDeadline', () => {
-  it('날짜가 있는 공지만 마감 알림을 만든다', () => {
+  it('확인 필요 표시가 없는 날짜만 마감 알림을 만든다', () => {
+    const uncertain = { kind: 'uncertain', at: '2026-12-28', reasons: ['OCR 마감일'] } as const
     expect(canAlertDeadline(period({ deadline: { kind: 'date', at: '2026-12-28' } }))).toBe(true)
-    expect(canAlertDeadline(period({ deadline: { kind: 'unclear', text: '선착순' } }))).toBe(false)
+    expect(canAlertDeadline(period({ deadline: uncertain }))).toBe(false)
     expect(canAlertDeadline(period({ deadline: { kind: 'none' } }))).toBe(false)
   })
 })
@@ -93,7 +124,7 @@ describe('canAlertDeadline', () => {
 describe('compareByDeadline', () => {
   it('마감이 가까운 순으로 두고 날짜가 없는 공지는 뒤로 보낸다', () => {
     const list = [
-      period({ deadline: { kind: 'unclear', text: '선착순' } }),
+      period({ deadline: { kind: 'none' } }),
       period({ deadline: { kind: 'date', at: '2026-12-28' } }),
       period({ deadline: { kind: 'date', at: '2026-12-06' } }),
     ]
@@ -101,7 +132,7 @@ describe('compareByDeadline', () => {
     expect(sorted).toEqual([
       { kind: 'date', at: '2026-12-06' },
       { kind: 'date', at: '2026-12-28' },
-      { kind: 'unclear', text: '선착순' },
+      { kind: 'none' },
     ])
   })
 })

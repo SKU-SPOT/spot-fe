@@ -6,23 +6,20 @@ import { addDays, toDateKey } from './date'
 
 const now = new Date('2026-12-05T09:00:00+09:00')
 const all = { newNotice: true, deadline3: true, deadline1: true }
-const profile: Profile = { department: null, grade: 2, semester: 2, keywords: ['장학금'] }
+const profile: Profile = { department: null, grade: 2, semester: 2, keywords: ['공모전'] }
 
 const notice = (id: string, p: Partial<Notice> = {}, at?: string): Notice => ({
   id,
-  type: 'recruit',
   title: id,
-  categories: ['장학금'],
+  categories: ['공모전'],
   postedAt: '2026-11-01',
-  source: { name: '서경대학교 공지사항', url: '' },
+  source: { name: '학교 홈페이지', url: '' },
+  scope: 'campus',
   info: {
     target: { status: 'provided', value: '재학생' },
-    period: {
-      status: 'provided',
-      deadline: at ? { kind: 'date', at } : { kind: 'unclear', text: '선착순' },
-    },
-    method: { status: 'provided', value: '포털' },
-    benefit: { status: 'notApplicable' },
+    period: at
+      ? { status: 'provided', deadline: { kind: 'date', at } }
+      : { status: 'unverified', deadline: { kind: 'none' } },
   },
   ...p,
 })
@@ -49,13 +46,26 @@ describe('buildAlerts', () => {
   })
 
   it('마감 3일 전, 1일 전 알림을 만든다', () => {
-    const list = buildAlerts([notice('c', {}, '2026-12-06T23:59')], profile, all, now)
+    const list = buildAlerts([notice('c', {}, '2026-12-06')], profile, all, now)
     expect(kinds(list)).toEqual(['c:deadline1', 'c:deadline3'])
     expect(list.map((a) => a.date)).toEqual(['2026-12-05', '2026-12-03'])
   })
 
-  it('날짜가 없는 공지는 마감 알림을 만들지 않는다', () => {
-    expect(buildAlerts([notice('d')], profile, all, now)).toEqual([])
+  it('날짜가 없거나 확인이 필요한 공지는 마감 알림을 만들지 않는다', () => {
+    const uncertain = notice('d2', {
+      info: {
+        target: { status: 'unverified' },
+        period: {
+          status: 'provided',
+          deadline: { kind: 'uncertain', at: '2026-12-06', reasons: ['OCR 마감일'] },
+        },
+      },
+    })
+    expect(buildAlerts([notice('d'), uncertain], profile, all, now)).toEqual([])
+  })
+
+  it('게시일이 없는 공지는 새 공지 알림을 만들지 않는다', () => {
+    expect(buildAlerts([notice('p', { postedAt: null })], profile, all, now)).toEqual([])
   })
 
   it('마감이 지난 공지는 마감 알림을 만들지 않는다', () => {

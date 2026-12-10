@@ -8,12 +8,6 @@ type Props = {
   onChange: (patch: Partial<NoticeFilters>) => void
 }
 
-const TYPES = [
-  { value: 'all', label: '전체' },
-  { value: 'program', label: '비교과' },
-  { value: 'recruit', label: '공지' },
-] as const
-
 export default function NoticeToolbar({ filters, onChange }: Props) {
   const [open, setOpen] = useState(false)
   const activeCount =
@@ -38,31 +32,12 @@ export default function NoticeToolbar({ filters, onChange }: Props) {
       />
 
       <div className="flex items-center gap-[18px]">
-        <div role="radiogroup" aria-label="공지 유형" className="flex gap-[18px]">
-          {TYPES.map((t) => {
-            const selected = filters.type === t.value
-            return (
-              <button
-                key={t.value}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => onChange({ type: t.value })}
-                className={`border-b-2 py-2 text-body ${
-                  selected ? 'border-text font-bold' : 'border-transparent text-text-sub'
-                }`}
-              >
-                {t.label}
-              </button>
-            )
-          })}
-        </div>
         <button
           type="button"
           aria-expanded={open}
           aria-controls="notice-filter-panel"
           onClick={() => setOpen((v) => !v)}
-          className={`ml-auto text-body ${activeCount ? 'font-bold' : ''}`}
+          className={`ml-auto py-2 text-body ${activeCount ? 'font-bold' : ''}`}
         >
           필터{activeCount > 0 && ` ${activeCount}`}
         </button>

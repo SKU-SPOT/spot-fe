@@ -5,16 +5,14 @@ import { isRecommended, isRestricted, splitByProfile } from './match'
 
 const notice = (p: Partial<Notice>): Notice => ({
   id: '1',
-  type: 'recruit',
   title: '공지',
-  categories: ['장학금'],
+  categories: ['공모전'],
   postedAt: '2026-12-01',
-  source: { name: '서경대학교 공지사항', url: 'https://www.skuniv.ac.kr/notice/1' },
+  source: { name: '학교 홈페이지', url: 'https://www.skuniv.ac.kr/notice/1' },
+  scope: 'campus',
   info: {
     target: { status: 'provided', value: '재학생' },
-    period: { status: 'provided', deadline: { kind: 'none' } },
-    method: { status: 'provided', value: '포털' },
-    benefit: { status: 'notApplicable' },
+    period: { status: 'unverified', deadline: { kind: 'none' } },
   },
   ...p,
 })
@@ -23,7 +21,7 @@ const profile = (p: Partial<Profile> = {}): Profile => ({
   department: '소프트웨어학과',
   grade: 2,
   semester: 2,
-  keywords: ['장학금'],
+  keywords: ['공모전'],
   ...p,
 })
 
@@ -45,6 +43,17 @@ describe('isRestricted', () => {
     expect(isRestricted(dept, profile())).toBe(true)
     expect(isRestricted(dept, profile({ department: null }))).toBe(false)
   })
+
+  it('단과대가 함께 적힌 제한은 학과로 거르지 않는다', () => {
+    const college = notice({
+      restriction: {
+        departments: ['경영학부'],
+        colleges: ['이공대학'],
+        text: '이공대학, 경영학부',
+      },
+    })
+    expect(isRestricted(college, profile())).toBe(false)
+  })
 })
 
 describe('isRecommended', () => {
@@ -57,7 +66,7 @@ describe('isRecommended', () => {
   })
 
   it('보조 분야가 맞아도 추천', () => {
-    expect(isRecommended(notice({ categories: ['공모전', '장학금'] }), profile())).toBe(true)
+    expect(isRecommended(notice({ categories: ['봉사', '공모전'] }), profile())).toBe(true)
   })
 })
 

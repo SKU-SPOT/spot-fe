@@ -7,10 +7,8 @@ export function useNoticeFilters() {
   const [params, setParams] = useSearchParams()
 
   const filters = useMemo<NoticeFilters>(() => {
-    const type = params.get('type')
     return {
       query: params.get('q') ?? '',
-      type: type === 'program' || type === 'recruit' ? type : 'all',
       categories: params.get('cat')?.split(',').filter(Boolean) ?? [],
       hideRestricted: params.get('restricted') === 'hide',
       showClosed: params.get('closed') === 'show',
@@ -23,7 +21,6 @@ export function useNoticeFilters() {
       const f = { ...filters, ...patch }
       const next = new URLSearchParams()
       if (f.query) next.set('q', f.query)
-      if (f.type !== 'all') next.set('type', f.type)
       if (f.categories.length) next.set('cat', f.categories.join(','))
       if (f.hideRestricted) next.set('restricted', 'hide')
       if (f.showClosed) next.set('closed', 'show')
