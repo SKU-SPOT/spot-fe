@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { selectProfile, useProfileStore } from './profileStore'
+import { migrateProfile, selectProfile, useProfileStore } from './profileStore'
 
 describe('useProfileStore', () => {
   beforeEach(() => useProfileStore.getState().reset())
 
   it('키워드를 눌러서 추가하고 다시 누르면 뺀다', () => {
     const { toggleKeyword } = useProfileStore.getState()
-    toggleKeyword('장학금')
+    toggleKeyword('봉사')
     toggleKeyword('공모전')
-    expect(useProfileStore.getState().keywords).toEqual(['장학금', '공모전'])
-    toggleKeyword('장학금')
+    expect(useProfileStore.getState().keywords).toEqual(['봉사', '공모전'])
+    toggleKeyword('봉사')
     expect(useProfileStore.getState().keywords).toEqual(['공모전'])
   })
 
@@ -36,5 +36,11 @@ describe('useProfileStore', () => {
       keywords: [],
     })
     expect(after.onboarded).toBe(false)
+  })
+
+  it('이전 버전에 저장된 없어진 키워드는 지운다', () => {
+    expect(migrateProfile({ keywords: ['장학금', '공모전', '근로·현장실습'] }, 1)).toEqual({
+      keywords: ['공모전'],
+    })
   })
 })

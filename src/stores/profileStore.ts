@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { KEYWORDS } from '../constants/options'
 import type { Profile } from '../types/profile'
 
 export type AlertSettings = {
@@ -34,6 +35,15 @@ const initialAlerts: AlertSettings = {
   deadline1: true,
 }
 
+const known = new Set<string>(KEYWORDS)
+
+/** 저장된 값을 지금 버전에 맞춘다. 2에서 없어진 키워드는 지운다. */
+export function migrateProfile(state: unknown, version: number) {
+  const s = state as { keywords?: string[] }
+  if (version < 2 && s.keywords) return { ...s, keywords: s.keywords.filter((k) => known.has(k)) }
+  return s
+}
+
 export const useProfileStore = create<ProfileState>()(
   persist(
     (set) => ({
@@ -53,7 +63,8 @@ export const useProfileStore = create<ProfileState>()(
     }),
     {
       name: 'spot-profile',
-      version: 1,
+      version: 2,
+      migrate: migrateProfile,
       partialize: ({ department, grade, semester, keywords, onboarded, alerts }) => ({
         department,
         grade,
