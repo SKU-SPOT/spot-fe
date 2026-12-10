@@ -20,6 +20,18 @@ describe('applyFilters', () => {
     expect(ids({}).at(-1)).toBe('75829eb2f6')
   })
 
+  it('교내는 교내+외부를 포함하고, 대상 범위가 빈 공지는 전체에서만 보인다', () => {
+    const campus = ids({ scope: 'campus', showClosed: true })
+    const external = ids({ scope: 'external', showClosed: true })
+    expect(campus).toContain('3247eaa0e8')
+    expect(campus).toContain('41e87d2973')
+    expect(campus).not.toContain('5044253345')
+    expect(external).toEqual(expect.arrayContaining(['5044253345', '41e87d2973']))
+    expect(external).not.toContain('3247eaa0e8')
+    expect([...campus, ...external]).not.toContain('fde2c42f51')
+    expect(ids({ showClosed: true })).toContain('fde2c42f51')
+  })
+
   it('마감된 공지도 보기', () => {
     expect(ids({ showClosed: true })).toContain('3fe0748a76')
   })
@@ -53,5 +65,6 @@ describe('isFiltering', () => {
     expect(isFiltering({ ...DEFAULT_FILTERS, sort: 'latest' })).toBe(false)
     expect(isFiltering({ ...DEFAULT_FILTERS, query: ' ' })).toBe(false)
     expect(isFiltering({ ...DEFAULT_FILTERS, categories: ['봉사'] })).toBe(true)
+    expect(isFiltering({ ...DEFAULT_FILTERS, scope: 'campus' })).toBe(true)
   })
 })
