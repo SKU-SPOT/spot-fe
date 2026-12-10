@@ -51,3 +51,10 @@ export function isClosed(period: PeriodInfo, now: Date): boolean {
 export function canAlertDeadline(period: PeriodInfo): boolean {
   return period.deadline.kind === 'date'
 }
+
+/** 마감이 가까운 순. 날짜가 없는 공지는 뒤로 보낸다. */
+export function compareByDeadline(a: PeriodInfo, b: PeriodInfo): number {
+  const at = (p: PeriodInfo) =>
+    p.deadline.kind === 'date' ? endOf(p.deadline.at).getTime() : Number.POSITIVE_INFINITY
+  return at(a) - at(b)
+}
