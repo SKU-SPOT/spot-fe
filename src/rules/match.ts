@@ -28,6 +28,11 @@ export function needsDepartmentCheck(notice: Notice, profile: Profile): boolean 
   return !r.departments?.includes(profile.department)
 }
 
+/** 분야 분류가 된 공지가 하나라도 있는지. 없으면 관심 키워드로 나눌 수 없다. */
+export function hasCategories(notices: Notice[]): boolean {
+  return notices.some((n) => n.categories.length > 0)
+}
+
 export function matchesKeywords(notice: Notice, keywords: string[]): boolean {
   return notice.categories.some((category) => keywords.includes(category))
 }

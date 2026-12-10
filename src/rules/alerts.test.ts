@@ -85,6 +85,23 @@ describe('buildAlerts', () => {
     expect(list).toEqual([])
   })
 
+  it('분류된 공지가 없으면 학과·학년 제한만 본다', () => {
+    const list = buildAlerts(
+      [
+        notice('i', { postedAt: '2026-12-04', categories: [] }),
+        notice('j', {
+          postedAt: '2026-12-04',
+          categories: [],
+          restriction: { grades: [4], text: '4학년' },
+        }),
+      ],
+      { ...profile, keywords: [] },
+      all,
+      now,
+    )
+    expect(kinds(list)).toEqual(['i:new'])
+  })
+
   it('끈 알림 종류는 만들지 않는다', () => {
     const list = buildAlerts(
       [notice('h', { postedAt: '2026-12-04' }, '2026-12-06')],
