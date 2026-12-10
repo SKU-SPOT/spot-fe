@@ -10,7 +10,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "data": "node scripts/build-notices.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",

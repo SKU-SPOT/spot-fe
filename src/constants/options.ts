@@ -12,6 +12,13 @@ export const KEYWORDS = [
   'FYP',
 ] as const
 
+/** 대상 범위 표시 이름 */
+export const SCOPE_LABEL = {
+  campus: '교내',
+  mixed: '교내·외부',
+  external: '외부',
+} as const
+
 export const GRADES = [1, 2, 3, 4] as const
 
 export const SEMESTERS = [1, 2] as const

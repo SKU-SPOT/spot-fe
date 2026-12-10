@@ -4,12 +4,18 @@ import type { Profile } from '../types/profile'
 /**
  * 원문에 적힌 학과·학년 제한에 걸리는지.
  * 내 조건을 입력하지 않은 항목은 걸리지 않는 것으로 본다.
+ * 단과대가 함께 적힌 경우는 내 학과가 그 단과대에 속하는지 알 수 없어 학과로 거르지 않는다.
  */
 export function isRestricted(notice: Notice, profile: Profile): boolean {
   const r = notice.restriction
   if (!r) return false
   if (r.grades && profile.grade !== null && !r.grades.includes(profile.grade)) return true
-  if (r.departments && profile.department !== null && !r.departments.includes(profile.department)) {
+  if (
+    r.departments &&
+    !r.colleges &&
+    profile.department !== null &&
+    !r.departments.includes(profile.department)
+  ) {
     return true
   }
   return false

@@ -4,7 +4,6 @@ import ApplicationInfo from '../components/notice/ApplicationInfo'
 import CategoryLine from '../components/notice/CategoryLine'
 import DeadlineBadge from '../components/notice/DeadlineBadge'
 import ExternalLink from '../components/notice/ExternalLink'
-import InfoRow from '../components/notice/InfoRow'
 import NoticeCard from '../components/notice/NoticeCard'
 import SectionTitle from '../components/ui/SectionTitle'
 import { getNow } from '../data/now'
@@ -15,7 +14,8 @@ import { selectProfile, useProfileStore } from '../stores/profileStore'
 
 const displayUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '')
 
-const formatPosted = (date: string) => {
+const formatPosted = (date: string | null) => {
+  if (!date) return null
   const [, m, d] = date.split('-').map(Number)
   return `${m}.${d} 게시`
 }
@@ -63,14 +63,9 @@ export default function NoticeDetailPage() {
     )
   }
 
-  const related = (notice.relatedIds ?? [])
-    .map((rid) => data.find((n) => n.id === rid))
-    .filter((n) => n !== undefined)
-  const { program } = notice
-  const files = [
-    notice.imageCount ? `이미지 ${notice.imageCount}개` : null,
-    notice.attachmentCount ? `첨부파일 ${notice.attachmentCount}개` : null,
-  ].filter(Boolean)
+  const related = notice.seriesId
+    ? data.filter((n) => n.seriesId === notice.seriesId && n.id !== notice.id)
+    : []
 
   return (
     <article className="flex flex-col gap-6">
@@ -83,7 +78,7 @@ export default function NoticeDetailPage() {
         <h1 className="text-heading font-bold">{notice.title}</h1>
         <div className="flex flex-col gap-1">
           <p className="text-caption text-text-sub">
-            {formatPosted(notice.postedAt)} · {notice.source.name}
+            {[formatPosted(notice.postedAt), notice.source.name].filter(Boolean).join(' · ')}
           </p>
           <ExternalLink href={notice.source.url}>{displayUrl(notice.source.url)}</ExternalLink>
         </div>
@@ -94,43 +89,17 @@ export default function NoticeDetailPage() {
         )}
       </div>
 
-      {notice.notes?.map((note) => (
-        <p key={note} className="rounded-lg bg-fill p-4 text-body">
-          {note}
-        </p>
-      ))}
-
       <ApplicationInfo notice={notice} now={now} />
 
       <div className="flex flex-col gap-2">
         <ExternalLink href={notice.source.url} variant="primary">
           원본 공지 보기
         </ExternalLink>
-        {notice.links?.map((link) => (
-          <ExternalLink key={link.url} href={link.url} variant="secondary">
-            {link.label}
-          </ExternalLink>
-        ))}
       </div>
-
-      {program && (
-        <section>
-          <SectionTitle title="프로그램 정보" />
-          <dl>
-            {program.schedule && (
-              <InfoRow label="운영" sub={program.place}>
-                {program.schedule}
-              </InfoRow>
-            )}
-            {program.capacity && <InfoRow label="모집 인원">{program.capacity}</InfoRow>}
-            {program.contact && <InfoRow label="문의">{program.contact}</InfoRow>}
-          </dl>
-        </section>
-      )}
 
       {related.length > 0 && (
         <section>
-          <SectionTitle title="관련 공지" count={related.length} />
+          <SectionTitle title="다른 회차" count={related.length} />
           <ul>
             {related.map((n) => (
               <li key={n.id}>
@@ -139,12 +108,6 @@ export default function NoticeDetailPage() {
             ))}
           </ul>
         </section>
-      )}
-
-      {files.length > 0 && (
-        <p className="text-caption text-text-sub">
-          {files.join(', ')}는 원본 공지에서 볼 수 있습니다.
-        </p>
       )}
     </article>
   )

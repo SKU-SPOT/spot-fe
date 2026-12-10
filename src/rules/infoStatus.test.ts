@@ -9,7 +9,7 @@ describe('getInfoText', () => {
       getInfoText({ status: 'notApplicable' }),
       getInfoText({ status: 'unverified' }),
     ]
-    expect(texts).toEqual(['본교 재학생', '원문에 안내 없음', '해당 없음', '확인 필요'])
+    expect(texts).toEqual(['본교 재학생', '원문에 안내 없음', '해당 없음', '원문 확인 필요'])
     expect(new Set(texts).size).toBe(4)
   })
 })
@@ -17,9 +17,9 @@ describe('getInfoText', () => {
 describe('getLocationText', () => {
   it('제공된 값만 확인 위치를 보여 준다', () => {
     expect(getLocationText({ status: 'provided', value: 'x', location: 'image' })).toBe(
-      '포스터 이미지에서 확인',
+      '포스터 이미지에서 찾음',
     )
-    expect(getLocationText({ status: 'unverified', location: 'attachment' })).toBeNull()
+    expect(getLocationText({ status: 'unverified', location: 'body' })).toBeNull()
   })
 })
 

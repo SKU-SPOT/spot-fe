@@ -27,7 +27,7 @@ type Settings = Pick<AlertSettings, 'newNotice' | 'deadline3' | 'deadline1'>
 
 /**
  * 내 조건에 맞는 공지(관심 키워드 일치, 제한에 걸리지 않음)로 알림 목록을 만든다.
- * 마감 알림은 원문에 마감 날짜가 있는 공지만 만든다.
+ * 새 공지 알림은 게시일이 있는 공지만, 마감 알림은 확인 필요 표시가 없는 날짜만 만든다.
  */
 export function buildAlerts(
   notices: Notice[],
@@ -43,10 +43,11 @@ export function buildAlerts(
   for (const notice of notices) {
     if (!isRecommended(notice, profile)) continue
 
-    if (settings.newNotice && inRange(notice.postedAt)) {
+    if (settings.newNotice && notice.postedAt && inRange(notice.postedAt)) {
       items.push({ id: `${notice.id}-new`, kind: 'new', notice, date: notice.postedAt })
     }
 
+    // uncertain(확인 필요) 날짜는 알림을 만들지 않는다.
     const { deadline } = notice.info.period
     if (deadline.kind !== 'date' || now > endOf(deadline.at)) continue
 

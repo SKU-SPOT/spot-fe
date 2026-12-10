@@ -1,11 +1,11 @@
+import { SCOPE_LABEL } from '../../constants/options'
 import type { Notice } from '../../types/notice'
 
-const TYPE_LABEL = { recruit: '모집', program: '비교과' } as const
-
 export default function CategoryLine({ notice }: { notice: Notice }) {
+  const scope = notice.scope ? SCOPE_LABEL[notice.scope] : null
   return (
     <p className="text-caption text-text">
-      {[TYPE_LABEL[notice.type], ...notice.categories].join(' · ')}
+      {[scope, notice.source.name, ...notice.categories].filter(Boolean).join(' · ')}
     </p>
   )
 }
