@@ -2,17 +2,18 @@ import { Link } from 'react-router'
 import { getDeadlineView } from '../../rules/deadline'
 import { getInfoText } from '../../rules/infoStatus'
 import type { Notice } from '../../types/notice'
+import type { Profile } from '../../types/profile'
 import CategoryLine from './CategoryLine'
 import DeadlineBadge from './DeadlineBadge'
+import RestrictionTag from './RestrictionTag'
 
 type Props = {
   notice: Notice
   now: Date
-  /** 내 조건으로 보면 원문에 적힌 제한에 걸리는 경우 */
-  restricted?: boolean
+  profile: Profile
 }
 
-export default function NoticeCard({ notice, now, restricted = false }: Props) {
+export default function NoticeCard({ notice, now, profile }: Props) {
   const { target } = notice.info
   const targetText = target.status === 'provided' ? getInfoText(target) : '모집 대상 확인 필요'
 
@@ -25,11 +26,7 @@ export default function NoticeCard({ notice, now, restricted = false }: Props) {
         <CategoryLine notice={notice} />
         <h3 className="text-body font-medium">{notice.title}</h3>
         <p className="line-clamp-2 text-caption text-text-sub">{targetText}</p>
-        {restricted && notice.restriction && (
-          <p className="mt-1 self-start rounded-sm border border-line-strong px-1.5 text-caption">
-            대상 제한 {notice.restriction.text}
-          </p>
-        )}
+        <RestrictionTag notice={notice} profile={profile} className="mt-1" />
       </div>
       <DeadlineBadge view={getDeadlineView(notice.info.period, now)} />
     </Link>

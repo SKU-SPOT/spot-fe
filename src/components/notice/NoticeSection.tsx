@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { isRestricted } from '../../rules/match'
 import type { Notice } from '../../types/notice'
 import type { Profile } from '../../types/profile'
 import SectionTitle from '../ui/SectionTitle'
@@ -25,7 +24,7 @@ export default function NoticeSection({ title, notices, profile, now }: Props) {
       <ul>
         {shown.map((notice) => (
           <li key={notice.id}>
-            <NoticeCard notice={notice} now={now} restricted={isRestricted(notice, profile)} />
+            <NoticeCard notice={notice} now={now} profile={profile} />
           </li>
         ))}
       </ul>
