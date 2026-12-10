@@ -15,7 +15,7 @@ export const KEYWORDS = [
 /** 대상 범위 표시 이름 */
 export const SCOPE_LABEL = {
   campus: '교내',
-  mixed: '교내·외부',
+  mixed: '교내+외부',
   external: '외부',
 } as const
 

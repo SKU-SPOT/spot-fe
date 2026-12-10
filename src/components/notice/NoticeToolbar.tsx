@@ -1,12 +1,18 @@
 import { useState } from 'react'
 import { KEYWORDS } from '../../constants/options'
-import type { NoticeFilters } from '../../rules/filter'
+import type { NoticeFilters, ScopeFilter } from '../../rules/filter'
 import Chip from '../ui/Chip'
 
 type Props = {
   filters: NoticeFilters
   onChange: (patch: Partial<NoticeFilters>) => void
 }
+
+const SCOPES: { value: ScopeFilter; label: string }[] = [
+  { value: 'all', label: '전체' },
+  { value: 'campus', label: '교내' },
+  { value: 'external', label: '외부' },
+]
 
 export default function NoticeToolbar({ filters, onChange }: Props) {
   const [open, setOpen] = useState(false)
@@ -32,6 +38,25 @@ export default function NoticeToolbar({ filters, onChange }: Props) {
       />
 
       <div className="flex items-center gap-[18px]">
+        <div role="radiogroup" aria-label="대상 범위" className="flex gap-[18px]">
+          {SCOPES.map((s) => {
+            const selected = filters.scope === s.value
+            return (
+              <button
+                key={s.value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => onChange({ scope: s.value })}
+                className={`border-b-2 py-2 text-body ${
+                  selected ? 'border-text font-bold' : 'border-transparent text-text-sub'
+                }`}
+              >
+                {s.label}
+              </button>
+            )
+          })}
+        </div>
         <button
           type="button"
           aria-expanded={open}
