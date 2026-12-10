@@ -37,6 +37,11 @@ export default function ApplicationInfo({ notice, now }: Props) {
         </InfoRow>
         <InfoRow label="모집 기간" sub={periodSub}>
           <Value item={period} text={getPeriodText(period)} />
+          {period.detail && (
+            <p className="mt-1 rounded-sm bg-fill px-2 py-1.5 text-caption font-normal break-all text-text-sub">
+              {period.detail}
+            </p>
+          )}
         </InfoRow>
       </dl>
     </section>
