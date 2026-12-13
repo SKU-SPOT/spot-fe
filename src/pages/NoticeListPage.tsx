@@ -5,7 +5,7 @@ import NoticeSection from '../components/notice/NoticeSection'
 import NoticeToolbar from '../components/notice/NoticeToolbar'
 import Button from '../components/ui/Button'
 import { getNow } from '../data/now'
-import { useNotices } from '../data/queries'
+import { useMeta, useNotices } from '../data/queries'
 import { formatDate } from '../rules/date'
 import { useNoticeFilters } from '../hooks/useNoticeFilters'
 import { applyFilters, isFiltering } from '../rules/filter'
@@ -14,6 +14,7 @@ import { selectProfile, useProfileStore } from '../stores/profileStore'
 
 export default function NoticeListPage() {
   const { data, isPending, isError, refetch, isRefetching } = useNotices()
+  const meta = useMeta().data
   const profile = useProfileStore(useShallow(selectProfile))
   const { filters, update, clear } = useNoticeFilters()
   const now = getNow()
@@ -55,7 +56,7 @@ export default function NoticeListPage() {
       {toolbar}
       <div className="flex flex-col gap-1">
         <p className="text-caption text-text-sub">
-          {visible.length}건 · {formatDate(data.collectedAt)} 수집
+          {visible.length}건 · {formatDate(meta?.collectedAt ?? data.collectedAt)} 수집
         </p>
         {!classified && (
           <p className="text-caption text-text-sub">
