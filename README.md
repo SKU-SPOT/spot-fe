@@ -72,12 +72,12 @@ npm run data -- 다른/경로/programs.csv
 
 ## 환경 변수
 
-`.env.example`을 복사해 `.env`를 만듭니다. 값이 없으면 푸시 켜기를 숨기고 앱 안 알림 목록만 보여 줍니다.
+`.env.example`을 복사해 `.env`를 만듭니다. 로컬에서 API 서버(spot-be/api)를 띄웠다면 `http://localhost:8000/api/v1`을 넣습니다.
 
-| 이름                    | 설명                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| `VITE_PUSH_API_URL`     | API 주소. `/api/v1`까지 적습니다 (예: `https://spot-api.onrender.com/api/v1`) |
-| `VITE_VAPID_PUBLIC_KEY` | 웹 푸시 VAPID 공개 키                                                         |
+| 이름                    | 설명                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `VITE_API_URL`          | SPOT API 주소. `/api/v1`까지 적습니다 (예: `https://spot-api.onrender.com/api/v1`) |
+| `VITE_VAPID_PUBLIC_KEY` | 웹 푸시 VAPID 공개 키                                                              |
 
 ## 배포
 
@@ -86,7 +86,7 @@ npm run data -- 다른/경로/programs.csv
 - 빌드 `npm run build`, 결과 폴더 `dist`
 - 어느 주소로 들어와도 앱이 열리도록 모든 경로를 `index.html`로 보냅니다.
 - 서비스 워커(`sw.js`, `push-sw.js`)와 공지 데이터(`data/`)는 새 버전을 바로 받도록 캐시하지 않습니다.
-- Vercel 프로젝트 환경 변수에 `VITE_PUSH_API_URL`, `VITE_VAPID_PUBLIC_KEY`를 넣습니다. 값을 바꾸면 다시 배포해야 반영됩니다.
+- Vercel 프로젝트 환경 변수에 `VITE_API_URL`, `VITE_VAPID_PUBLIC_KEY`를 넣습니다. 값을 바꾸면 다시 배포해야 반영됩니다.
 - 배포한 주소는 API의 `SPOT_CORS_ORIGINS`에 넣어야 푸시 구독 요청이 막히지 않습니다.
 
 ## 폴더 구조
