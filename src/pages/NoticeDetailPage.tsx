@@ -9,7 +9,7 @@ import ProgramInfo from '../components/notice/ProgramInfo'
 import RestrictionTag from '../components/notice/RestrictionTag'
 import SectionTitle from '../components/ui/SectionTitle'
 import { getNow } from '../data/now'
-import { useNotices } from '../data/queries'
+import { useNoticeDetail, useNoticeSeries } from '../data/queries'
 import { getDeadlineView } from '../rules/deadline'
 import { selectProfile, useProfileStore } from '../stores/profileStore'
 
@@ -25,7 +25,9 @@ export default function NoticeDetailPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const profile = useProfileStore(useShallow(selectProfile))
-  const { data, isPending, isError } = useNotices()
+  const detail = useNoticeDetail(id ?? '', profile)
+  const notice = detail.data
+  const series = useNoticeSeries(id ?? '', Boolean(notice?.seriesId))
   const now = getNow()
 
   // 목록에서 들어왔으면 필터를 유지한 채 돌아가고, 링크로 바로 들어왔으면 목록으로 간다.
@@ -37,7 +39,7 @@ export default function NoticeDetailPage() {
     </button>
   )
 
-  if (isPending) {
+  if (detail.isPending) {
     return (
       <div aria-busy="true" className="flex flex-col gap-4">
         {backButton}
@@ -47,14 +49,13 @@ export default function NoticeDetailPage() {
     )
   }
 
-  const notice = data?.notices.find((n) => n.id === id)
-
-  if (isError || !notice) {
+  if (!notice) {
+    const notFound = detail.error && 'status' in detail.error && detail.error.status === 404
     return (
       <div className="flex flex-col items-start gap-4">
         {backButton}
         <p className="text-body font-medium">
-          {isError ? '공지를 불러오지 못했습니다.' : '공지를 찾을 수 없습니다.'}
+          {notFound ? '공지를 찾을 수 없습니다.' : '공지를 불러오지 못했습니다.'}
         </p>
         <Link to="/" className="text-primary underline">
           공지 목록으로
@@ -63,9 +64,7 @@ export default function NoticeDetailPage() {
     )
   }
 
-  const related = notice.seriesId
-    ? data.notices.filter((n) => n.seriesId === notice.seriesId && n.id !== notice.id)
-    : []
+  const related = series.data?.items ?? []
 
   return (
     <article className="flex flex-col gap-6">
@@ -84,7 +83,7 @@ export default function NoticeDetailPage() {
             <span className="break-all">{displayUrl(notice.source.url)}</span>
           </ExternalLink>
         </div>
-        <RestrictionTag notice={notice} profile={profile} />
+        <RestrictionTag notice={notice} />
       </div>
 
       <ApplicationInfo notice={notice} now={now} />
@@ -126,7 +125,7 @@ export default function NoticeDetailPage() {
           <ul>
             {related.map((n) => (
               <li key={n.id}>
-                <NoticeCard notice={n} now={now} profile={profile} />
+                <NoticeCard notice={n} now={now} />
               </li>
             ))}
           </ul>
