@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PeriodInfo } from '../types/notice'
 import {
-  canAlertDeadline,
-  compareByDeadline,
   getDeadlineView,
   getPeriodText,
   getRecruitStatus,
@@ -109,30 +107,5 @@ describe('getRecruitStatus', () => {
     const uncertain = { kind: 'uncertain', at: '2026-12-28', reasons: ['OCR 마감일'] } as const
     expect(getRecruitStatus(period({}), now)).toBe('기한 확인 필요')
     expect(getRecruitStatus(period({ deadline: uncertain }), now)).toBe('기한 확인 필요')
-  })
-})
-
-describe('canAlertDeadline', () => {
-  it('확인 필요 표시가 없는 날짜만 마감 알림을 만든다', () => {
-    const uncertain = { kind: 'uncertain', at: '2026-12-28', reasons: ['OCR 마감일'] } as const
-    expect(canAlertDeadline(period({ deadline: { kind: 'date', at: '2026-12-28' } }))).toBe(true)
-    expect(canAlertDeadline(period({ deadline: uncertain }))).toBe(false)
-    expect(canAlertDeadline(period({ deadline: { kind: 'none' } }))).toBe(false)
-  })
-})
-
-describe('compareByDeadline', () => {
-  it('마감이 가까운 순으로 두고 날짜가 없는 공지는 뒤로 보낸다', () => {
-    const list = [
-      period({ deadline: { kind: 'none' } }),
-      period({ deadline: { kind: 'date', at: '2026-12-28' } }),
-      period({ deadline: { kind: 'date', at: '2026-12-06' } }),
-    ]
-    const sorted = [...list].sort(compareByDeadline).map((p) => p.deadline)
-    expect(sorted).toEqual([
-      { kind: 'date', at: '2026-12-06' },
-      { kind: 'date', at: '2026-12-28' },
-      { kind: 'none' },
-    ])
   })
 })

@@ -68,15 +68,3 @@ export function getRecruitStatus(period: PeriodInfo, now: Date): RecruitStatus {
   if (now < startOf(start)) return '모집 예정'
   return '모집 중'
 }
-
-/** 마감 알림은 확인 필요 표시가 없는 날짜에만 만든다. */
-export function canAlertDeadline(period: PeriodInfo): boolean {
-  return period.deadline.kind === 'date'
-}
-
-/** 마감이 가까운 순. 마감일을 못 찾은 공지는 뒤로 보낸다. */
-export function compareByDeadline(a: PeriodInfo, b: PeriodInfo): number {
-  const at = (p: PeriodInfo) =>
-    p.deadline.kind === 'none' ? Number.POSITIVE_INFINITY : endOf(p.deadline.at).getTime()
-  return at(a) - at(b)
-}
