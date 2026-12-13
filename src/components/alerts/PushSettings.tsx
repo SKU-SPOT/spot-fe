@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { usePushPermission } from '../../hooks/usePushPermission'
 import { needsInstallForPush } from '../../lib/platform'
-import { hasPushServer } from '../../lib/push'
-import { ALERT_LABEL } from '../../rules/alerts'
+import { hasPushServer, sendTestPush } from '../../lib/push'
+import { ALERT_LABEL } from '../../constants/alerts'
 import { useProfileStore } from '../../stores/profileStore'
+import Button from '../ui/Button'
 import Chip from '../ui/Chip'
 import Switch from '../ui/Switch'
 import InstallSheet from './InstallSheet'
@@ -46,6 +47,38 @@ function KindSettings() {
       </div>
       <KindChips />
     </section>
+  )
+}
+
+const TEST_TEXT = {
+  idle: '',
+  sending: '보내는 중',
+  sent: '시험 알림을 보냈습니다. 잠시 뒤 도착합니다.',
+  failed: '보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.',
+} as const
+
+/** 푸시가 켜진 기기에서 알림이 실제로 오는지 확인한다. */
+function TestPushButton() {
+  const [state, setState] = useState<keyof typeof TEST_TEXT>('idle')
+  const send = async () => {
+    setState('sending')
+    try {
+      setState((await sendTestPush()) ? 'sent' : 'failed')
+    } catch {
+      setState('failed')
+    }
+  }
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      <Button variant="secondary" onClick={send} disabled={state === 'sending'}>
+        시험 알림 보내기
+      </Button>
+      {state !== 'idle' && (
+        <p role="status" className="text-caption text-text-sub">
+          {TEST_TEXT[state]}
+        </p>
+      )}
+    </div>
   )
 }
 
@@ -96,6 +129,8 @@ function PushToggle() {
       ) : (
         <KindChips />
       )}
+
+      {on && <TestPushButton />}
 
       {sheet === 'permission' && <PermissionSheet onAllow={allow} onClose={() => setSheet(null)} />}
       {sheet === 'install' && <InstallSheet onClose={() => setSheet(null)} />}

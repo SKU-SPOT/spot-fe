@@ -65,7 +65,11 @@ export function deleteRegistration(endpoint: string) {
   return apiSend('DELETE', '/push/subscriptions', { endpoint })
 }
 
-/** 이 기기로 시험 알림을 보낸다. */
-export function sendTestPush(endpoint: string) {
-  return apiSend('POST', '/push/test', { endpoint })
+/** 이 기기의 구독으로 시험 알림을 보낸다. 구독이 없으면 false */
+export async function sendTestPush(): Promise<boolean> {
+  const { pushManager } = await getRegistration()
+  const subscription = await pushManager.getSubscription()
+  if (!subscription) return false
+  await apiSend('POST', '/push/test', { endpoint: subscription.endpoint })
+  return true
 }

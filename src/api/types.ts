@@ -30,3 +30,12 @@ export type Meta = {
   byScope: { campus: number; mixed: number; external: number; unknown: number }
   classified: boolean
 }
+
+export type RecentAlert = {
+  /** 공지 id와 종류를 이은 값 */
+  id: string
+  kind: 'new' | 'deadline3' | 'deadline1'
+  /** 알림이 생긴 날짜 'YYYY-MM-DD' */
+  date: string
+  notice: NoticeItem
+}
