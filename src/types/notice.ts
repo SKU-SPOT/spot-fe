@@ -84,9 +84,3 @@ export type Notice = {
   }
   attachments?: Attachment[]
 }
-
-export type NoticeData = {
-  /** 가장 늦은 수집 시각 'YYYY-MM-DDTHH:mm' */
-  collectedAt: string
-  notices: Notice[]
-}

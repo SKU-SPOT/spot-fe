@@ -61,13 +61,6 @@ export function toDateKey(now: Date): string {
   return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`
 }
 
-/** 'YYYY-MM-DD'(시간이 붙어 있어도 됨)에서 n일 더한 날짜 */
-export function addDays(value: string, n: number): string {
-  const p = parse(value)
-  const d = new Date(Date.UTC(p.year, p.month - 1, p.day + n))
-  return d.toISOString().slice(0, 10)
-}
-
 /** '12.4(금)', '11.3(화) ~ 11.20(금)', 끝이나 시작만 있으면 '~ 11.20(금)', '11.3(화) ~' */
 export function formatRange(start?: string, end?: string): string | null {
   if (start && end)

@@ -5,23 +5,47 @@ import NoticeSection from '../components/notice/NoticeSection'
 import NoticeToolbar from '../components/notice/NoticeToolbar'
 import Button from '../components/ui/Button'
 import { getNow } from '../data/now'
-import { useNotices } from '../data/queries'
-import { formatDate } from '../rules/date'
+import { useMeta, useNoticeList, useRecommendedNotices } from '../data/queries'
+import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useNoticeFilters } from '../hooks/useNoticeFilters'
-import { applyFilters, isFiltering } from '../rules/filter'
-import { hasCategories, splitByProfile } from '../rules/match'
+import { formatDate } from '../rules/date'
+import { isFiltering } from '../rules/filter'
 import { selectProfile, useProfileStore } from '../stores/profileStore'
 
+function LoadError({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) {
+  return (
+    <div className="flex flex-col items-start gap-3.5 py-8">
+      <p className="text-body font-medium">공지를 불러오지 못했습니다.</p>
+      <p className="text-caption text-text-sub">인터넷 연결을 확인하고 다시 시도해 주세요.</p>
+      <Button variant="secondary" onClick={onRetry} disabled={retrying}>
+        다시 시도
+      </Button>
+    </div>
+  )
+}
+
 export default function NoticeListPage() {
-  const { data, isPending, isError, refetch, isRefetching } = useNotices()
+  const meta = useMeta()
   const profile = useProfileStore(useShallow(selectProfile))
   const { filters, update, clear } = useNoticeFilters()
   const now = getNow()
 
-  const classified = data ? hasCategories(data.notices) : false
+  // 검색어는 입력이 멈춘 뒤에 요청한다.
+  const query = useDebouncedValue(filters.query)
+  const requested = { ...filters, query }
+
+  const classified = meta.data?.classified ?? false
+  const filtering = isFiltering(filters)
+  const hasKeywords = profile.keywords.length > 0
+  const showRecommended = !filtering && classified && hasKeywords
+
+  const list = useNoticeList(requested, profile, meta.isFetched && !showRecommended)
+  const recommended = useRecommendedNotices(profile, meta.isFetched && showRecommended)
+  const active = showRecommended ? recommended : list
+
   const toolbar = <NoticeToolbar filters={filters} onChange={update} showCategories={classified} />
 
-  if (isPending) {
+  if (meta.isPending || active.isPending) {
     return (
       <div className="flex flex-col gap-4">
         {toolbar}
@@ -30,32 +54,41 @@ export default function NoticeListPage() {
     )
   }
 
-  if (isError) {
+  if (active.isError) {
     return (
       <div className="flex flex-col gap-4">
         {toolbar}
-        <div className="flex flex-col items-start gap-3.5 py-8">
-          <p className="text-body font-medium">공지를 불러오지 못했습니다.</p>
-          <p className="text-caption text-text-sub">인터넷 연결을 확인하고 다시 시도해 주세요.</p>
-          <Button variant="secondary" onClick={() => refetch()} disabled={isRefetching}>
-            다시 시도
-          </Button>
-        </div>
+        <LoadError onRetry={() => active.refetch()} retrying={active.isRefetching} />
       </div>
     )
   }
 
-  const visible = applyFilters(data.notices, filters, profile, now)
-  const filtering = isFiltering(filters)
-  const hasKeywords = profile.keywords.length > 0
-  const { mine, others } = splitByProfile(visible, profile)
+  const listPages = list.data?.pages ?? []
+  const listItems = listPages.flatMap((p) => p.items)
+  const listTotal = listPages[0]?.total ?? 0
+
+  const recPages = recommended.data?.pages ?? []
+  const mine = recPages[0]?.mine ?? []
+  const others = recPages.flatMap((p) => p.others.items)
+  const othersTotal = recPages[0]?.others.total ?? 0
+
+  const total = showRecommended ? mine.length + othersTotal : listTotal
+  const collectedAt = meta.data?.collectedAt
+
+  const more = {
+    onMore: () => active.fetchNextPage(),
+    loadingMore: active.isFetchingNextPage,
+  }
+  const allNotices = (
+    <NoticeSection title="전체 공지" notices={listItems} now={now} total={listTotal} {...more} />
+  )
 
   return (
     <div className="flex flex-col gap-4">
       {toolbar}
       <div className="flex flex-col gap-1">
         <p className="text-caption text-text-sub">
-          {visible.length}건 · {formatDate(data.collectedAt)} 수집
+          {total}건{collectedAt && ` · ${formatDate(collectedAt)} 수집`}
         </p>
         {!classified && (
           <p className="text-caption text-text-sub">
@@ -65,8 +98,8 @@ export default function NoticeListPage() {
       </div>
 
       {filtering ? (
-        visible.length > 0 ? (
-          <NoticeSection title="전체 공지" notices={visible} profile={profile} now={now} />
+        listTotal > 0 ? (
+          allNotices
         ) : (
           <div className="flex flex-col items-start gap-3.5 py-8">
             <p className="text-body">조건에 맞는 공지가 없습니다.</p>
@@ -75,14 +108,18 @@ export default function NoticeListPage() {
             </Button>
           </div>
         )
-      ) : !classified ? (
-        <NoticeSection title="전체 공지" notices={visible} profile={profile} now={now} />
-      ) : hasKeywords ? (
+      ) : showRecommended ? (
         <>
-          <NoticeSection title="내 키워드 공지" notices={mine} profile={profile} now={now} />
-          <NoticeSection title="다른 공지" notices={others} profile={profile} now={now} />
+          <NoticeSection title="내 키워드 공지" notices={mine} now={now} />
+          <NoticeSection
+            title="다른 공지"
+            notices={others}
+            now={now}
+            total={othersTotal}
+            {...more}
+          />
         </>
-      ) : (
+      ) : classified ? (
         <>
           <div className="flex flex-col items-start gap-2.5 rounded-lg bg-fill p-4">
             <p className="text-body font-medium">관심 키워드를 골라 보세요</p>
@@ -96,8 +133,10 @@ export default function NoticeListPage() {
               키워드 고르기
             </Link>
           </div>
-          <NoticeSection title="전체 공지" notices={visible} profile={profile} now={now} />
+          {allNotices}
         </>
+      ) : (
+        allNotices
       )}
     </div>
   )

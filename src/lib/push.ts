@@ -1,7 +1,7 @@
+import { apiSend, hasApi } from '../api/client'
 import type { AlertSettings } from '../stores/profileStore'
 import type { Profile } from '../types/profile'
 
-const API_URL = import.meta.env.VITE_PUSH_API_URL
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY
 
 /** 서버로 보내는 구독 정보. 서버는 endpoint를 키로 저장한다. */
@@ -13,7 +13,7 @@ export type PushRegistration = {
 
 /** 구독을 받을 서버 주소와 키가 설정되어 있는지 */
 export function hasPushServer(): boolean {
-  return Boolean(API_URL && VAPID_PUBLIC_KEY)
+  return hasApi() && Boolean(VAPID_PUBLIC_KEY)
 }
 
 /** 서버가 있고 브라우저가 푸시를 지원하는지 */
@@ -57,19 +57,19 @@ export async function unsubscribe(): Promise<string | null> {
   return subscription.endpoint
 }
 
-async function request(method: 'PUT' | 'DELETE', body: unknown) {
-  const res = await fetch(`${API_URL}/push/subscriptions`, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  if (!res.ok) throw new Error(`푸시 구독 요청 실패: ${res.status}`)
-}
-
 export function saveRegistration(registration: PushRegistration) {
-  return request('PUT', registration)
+  return apiSend('PUT', '/push/subscriptions', registration)
 }
 
 export function deleteRegistration(endpoint: string) {
-  return request('DELETE', { endpoint })
+  return apiSend('DELETE', '/push/subscriptions', { endpoint })
+}
+
+/** 이 기기의 구독으로 시험 알림을 보낸다. 구독이 없으면 false */
+export async function sendTestPush(): Promise<boolean> {
+  const { pushManager } = await getRegistration()
+  const subscription = await pushManager.getSubscription()
+  if (!subscription) return false
+  await apiSend('POST', '/push/test', { endpoint: subscription.endpoint })
+  return true
 }

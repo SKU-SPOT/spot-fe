@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { daysUntil, endOf, formatDate, formatRange } from './date'
+import { daysUntil, endOf, formatDate, formatRange, toDateKey } from './date'
 
 // 2026-12-02 10:00 (한국 시간)
 const now = new Date('2026-12-02T01:00:00Z')
@@ -42,5 +42,12 @@ describe('formatDate', () => {
     expect(formatDate('2026-12-07T23:59')).toBe('12.7(월)')
     expect(formatDate('2026-12-07T23:59', { withTime: true })).toBe('12.7(월) 23:59')
     expect(formatDate('2027-01-05')).toBe('1.5(화)')
+  })
+})
+
+describe('toDateKey', () => {
+  it('한국 날짜로 바꾼다', () => {
+    expect(toDateKey(new Date('2026-12-04T16:00:00Z'))).toBe('2026-12-05')
+    expect(toDateKey(new Date('2026-12-04T14:59:59Z'))).toBe('2026-12-04')
   })
 })

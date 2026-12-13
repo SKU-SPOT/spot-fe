@@ -1,19 +1,19 @@
-import { isRestricted, needsDepartmentCheck } from '../../rules/match'
-import type { Notice } from '../../types/notice'
-import type { Profile } from '../../types/profile'
+import type { NoticeItem } from '../../api/types'
 
 type Props = {
-  notice: Notice
-  profile: Profile
+  notice: NoticeItem
   className?: string
 }
 
-/** 내 조건으로 보면 제한에 걸리거나, 단과대 제한이라 원문을 확인해야 할 때 보여 준다. */
-export default function RestrictionTag({ notice, profile, className = '' }: Props) {
-  const { restriction } = notice
-  if (!restriction) return null
+/**
+ * 내 조건으로 보면 제한에 걸리거나, 단과대 제한이라 원문을 확인해야 할 때 보여 준다.
+ * 판단은 서버가 하고(match), 학과·학년을 보내지 않았으면 match가 없다.
+ */
+export default function RestrictionTag({ notice, className = '' }: Props) {
+  const { restriction, match } = notice
+  if (!restriction || !match) return null
 
-  if (isRestricted(notice, profile)) {
+  if (match.restricted) {
     return (
       <p
         className={`self-start rounded-sm border border-line-strong px-1.5 text-caption ${className}`}
@@ -22,7 +22,7 @@ export default function RestrictionTag({ notice, profile, className = '' }: Prop
       </p>
     )
   }
-  if (needsDepartmentCheck(notice, profile)) {
+  if (match.departmentCheck) {
     return (
       <p
         className={`self-start rounded-sm border border-dashed border-line-strong px-1.5 text-caption ${className}`}

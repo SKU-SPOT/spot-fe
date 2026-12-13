@@ -13,7 +13,7 @@
 
 ## 정보 표시 기준
 
-공지 데이터는 [spot-be](https://github.com/SKU-SPOT/spot-be)의 `programs.csv`를 씁니다. 원문에 없는 내용은 채우지 않습니다.
+공지 데이터는 [spot-be](https://github.com/SKU-SPOT/spot-be) API에서 받습니다. 크롤러가 모은 `programs.csv`를 서버가 정리해 내려 줍니다. 원문에 없는 내용은 채우지 않습니다.
 
 | 상태          | 의미                                        | 표시                |
 | ------------- | ------------------------------------------- | ------------------- |
@@ -34,7 +34,7 @@
 - React 19, TypeScript, Vite
 - React Router
 - Tailwind CSS 4
-- TanStack Query (공지 데이터), Zustand (내 조건·키워드 저장)
+- TanStack Query (API 데이터), Zustand (내 조건·키워드 저장)
 - vite-plugin-pwa (설치, 푸시 알림)
 - ESLint, Prettier, Vitest
 
@@ -47,37 +47,37 @@ npm install
 npm run dev
 ```
 
-| 명령                   | 설명                    |
-| ---------------------- | ----------------------- |
-| `npm run dev`          | 개발 서버               |
-| `npm run build`        | 타입 검사 후 빌드       |
-| `npm run preview`      | 빌드 결과 미리 보기     |
-| `npm run lint`         | ESLint 검사             |
-| `npm run format`       | Prettier로 서식 정리    |
-| `npm run format:check` | 서식 검사               |
-| `npm run test`         | Vitest 테스트           |
-| `npm run data`         | 공지 데이터 다시 만들기 |
+| 명령                   | 설명                 |
+| ---------------------- | -------------------- |
+| `npm run dev`          | 개발 서버            |
+| `npm run build`        | 타입 검사 후 빌드    |
+| `npm run preview`      | 빌드 결과 미리 보기  |
+| `npm run lint`         | ESLint 검사          |
+| `npm run format`       | Prettier로 서식 정리 |
+| `npm run format:check` | 서식 검사            |
+| `npm run test`         | Vitest 테스트        |
 
-## 공지 데이터
+## API
 
-spot-be는 비공개 저장소라 직접 받아 둔 뒤 변환합니다. 변환 스크립트는 TypeScript 파일을 Node로 바로 실행하므로 Node.js 22.18 이상이 필요합니다.
+공지와 알림은 spot-be API(`VITE_API_URL`)에서 받습니다.
 
-```bash
-git clone https://github.com/SKU-SPOT/spot-be.git ../spot-be
-npm run data                       # ../spot-be/crawler/data/programs.csv 읽기
-npm run data -- 다른/경로/programs.csv
-```
+| 화면                        | API                                                                    |
+| --------------------------- | ---------------------------------------------------------------------- |
+| 공지 목록                   | `/notices` (검색·필터·페이지), `/notices/recommended` (내 키워드 공지) |
+| 공지 상세                   | `/notices/{id}`, `/notices/{id}/series`                                |
+| 알림                        | `/alerts/recent`, `/push/subscriptions`, `/push/test`                  |
+| 첫 방문, 내 조건, 목록 상단 | `/options`, `/meta`                                                    |
 
-`public/data/notices.json`이 새로 만들어지고, 이 파일을 커밋하면 배포에 반영됩니다. 본문과 OCR 텍스트는 빼고 화면에 쓰는 칸만 남깁니다.
+필터·추천·알림 대상 판단은 서버가 하고, 프론트는 D-day·기간 문구 같은 표시 규칙만 가집니다. 학과·학년을 보내면 공지마다 대상 제한 여부(`match`)가 함께 옵니다.
 
 ## 환경 변수
 
-`.env.example`을 복사해 `.env`를 만듭니다. 값이 없으면 푸시 켜기를 숨기고 앱 안 알림 목록만 보여 줍니다.
+`.env.example`을 복사해 `.env`를 만듭니다. 로컬에서 API 서버(spot-be/api)를 띄웠다면 `http://localhost:8000/api/v1`을 넣습니다.
 
-| 이름                    | 설명                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| `VITE_PUSH_API_URL`     | API 주소. `/api/v1`까지 적습니다 (예: `https://spot-api.onrender.com/api/v1`) |
-| `VITE_VAPID_PUBLIC_KEY` | 웹 푸시 VAPID 공개 키                                                         |
+| 이름                    | 설명                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `VITE_API_URL`          | SPOT API 주소. `/api/v1`까지 적습니다 (예: `https://spot-api.onrender.com/api/v1`) |
+| `VITE_VAPID_PUBLIC_KEY` | 웹 푸시 VAPID 공개 키                                                              |
 
 ## 배포
 
@@ -85,30 +85,27 @@ npm run data -- 다른/경로/programs.csv
 
 - 빌드 `npm run build`, 결과 폴더 `dist`
 - 어느 주소로 들어와도 앱이 열리도록 모든 경로를 `index.html`로 보냅니다.
-- 서비스 워커(`sw.js`, `push-sw.js`)와 공지 데이터(`data/`)는 새 버전을 바로 받도록 캐시하지 않습니다.
-- Vercel 프로젝트 환경 변수에 `VITE_PUSH_API_URL`, `VITE_VAPID_PUBLIC_KEY`를 넣습니다. 값을 바꾸면 다시 배포해야 반영됩니다.
+- 서비스 워커(`sw.js`, `push-sw.js`)는 새 버전을 바로 받도록 캐시하지 않습니다.
+- Vercel 프로젝트 환경 변수에 `VITE_API_URL`, `VITE_VAPID_PUBLIC_KEY`를 넣습니다. 값을 바꾸면 다시 배포해야 반영됩니다.
 - 배포한 주소는 API의 `SPOT_CORS_ORIGINS`에 넣어야 푸시 구독 요청이 막히지 않습니다.
 
 ## 폴더 구조
 
 ```
-scripts/
-└─ build-notices.ts  # programs.csv → public/data/notices.json
 src/
 ├─ app/          # 라우터, 앱 설정
 ├─ pages/        # 화면 단위 컴포넌트
 ├─ components/   # 공통 컴포넌트
-├─ rules/        # 마감 표시, 정보 상태, 조건 매칭 로직
+├─ api/        # API 요청 함수와 응답 타입
+├─ rules/        # 마감 표시, 정보 상태 같은 표시 규칙
 ├─ data/
-│  ├─ mock/      # 테스트용 예시 데이터 (실제 수집 공지 일부)
-│  ├─ convert.ts # programs.csv 한 행을 공지 형식으로 변환
-│  └─ queries.ts # 데이터 조회 훅
+│  └─ queries.ts # API 조회 훅 (TanStack Query)
 ├─ stores/       # Zustand 스토어
 ├─ types/
 └─ index.css     # Tailwind, 색상 토큰
 ```
 
-마감 계산이나 정보 상태 판단은 `rules/`에서만 하고 컴포넌트는 결과만 받아서 그립니다.
+D-day, 기간 문구, 정보 상태 문구는 `rules/`에서만 만들고 컴포넌트는 결과만 받아서 그립니다.
 
 ## 브랜치
 
@@ -171,7 +168,7 @@ src/
 - 훅은 `useNotices`, 스토어는 `useProfileStore`처럼 이름을 짓습니다.
 - 색은 `index.css`의 테마 토큰(`bg-primary`, `text-text-sub`, `text-urgent` 등)만 씁니다. `bg-[#247857]`처럼 색 코드를 직접 쓰지 않습니다.
 - `text-urgent`는 마감 3일 이내 표시에만 씁니다.
-- 공지 데이터는 TanStack Query로만 다루고 Zustand에 복사하지 않습니다. Zustand에는 내 조건, 키워드, 알림 설정처럼 기기에 저장할 값만 둡니다.
+- API 데이터는 TanStack Query로만 다루고 Zustand에 복사하지 않습니다. Zustand에는 내 조건, 키워드, 알림 설정처럼 기기에 저장할 값만 둡니다.
 - 검색어와 필터는 URL 쿼리에 둡니다.
 - 정보 상태는 아래 타입을 씁니다.
 
@@ -179,7 +176,7 @@ src/
   type InfoStatus = 'provided' | 'missing' | 'notApplicable' | 'unverified'
   ```
 
-- 예시 데이터는 `data/mock/`에만 둡니다.
+- API 호출은 `api/`의 함수로만 하고, 조건을 주소로 바꾸는 함수는 테스트합니다.
 - 버튼은 `<button>`, 링크는 `<a>`를 쓰고 키보드로도 모든 기능을 쓸 수 있게 합니다.
 
 ## 팀
