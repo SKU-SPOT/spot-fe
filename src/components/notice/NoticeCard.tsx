@@ -1,19 +1,17 @@
 import { Link } from 'react-router'
 import { getDeadlineView } from '../../rules/deadline'
 import { getInfoText } from '../../rules/infoStatus'
-import type { Notice } from '../../types/notice'
-import type { Profile } from '../../types/profile'
+import type { NoticeItem } from '../../api/types'
 import CategoryLine from './CategoryLine'
 import DeadlineBadge from './DeadlineBadge'
 import RestrictionTag from './RestrictionTag'
 
 type Props = {
-  notice: Notice
+  notice: NoticeItem
   now: Date
-  profile: Profile
 }
 
-export default function NoticeCard({ notice, now, profile }: Props) {
+export default function NoticeCard({ notice, now }: Props) {
   const { target } = notice.info
   const targetText = target.status === 'provided' ? getInfoText(target) : '모집 대상 확인 필요'
 
@@ -26,7 +24,7 @@ export default function NoticeCard({ notice, now, profile }: Props) {
         <CategoryLine notice={notice} />
         <h3 className="text-body font-medium">{notice.title}</h3>
         <p className="line-clamp-2 text-caption text-text-sub">{targetText}</p>
-        <RestrictionTag notice={notice} profile={profile} className="mt-1" />
+        <RestrictionTag notice={notice} className="mt-1" />
       </div>
       <DeadlineBadge view={getDeadlineView(notice.info.period, now)} />
     </Link>
