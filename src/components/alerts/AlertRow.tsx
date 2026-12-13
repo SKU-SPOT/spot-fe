@@ -1,8 +1,9 @@
 import { Link } from 'react-router'
-import { ALERT_LABEL, type AlertItem } from '../../rules/alerts'
+import type { RecentAlert } from '../../api/types'
+import { ALERT_LABEL } from '../../constants/alerts'
 import { formatDate } from '../../rules/date'
 
-export default function AlertRow({ alert }: { alert: AlertItem }) {
+export default function AlertRow({ alert }: { alert: RecentAlert }) {
   const { notice, kind } = alert
   const { deadline } = notice.info.period
   const sub =
