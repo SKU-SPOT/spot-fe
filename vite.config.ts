@@ -35,6 +35,13 @@ export default defineConfig({
         importScripts: ['push-sw.js'],
         runtimeCaching: [
           {
+            // API 조회는 새로 받되, 오프라인이면 마지막으로 받은 응답을 보여 준다.
+            urlPattern: ({ url, request }) =>
+              request.method === 'GET' && url.pathname.includes('/api/v1/'),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'api', networkTimeoutSeconds: 10 },
+          },
+          {
             // 공지 데이터는 새로 받되, 오프라인이면 마지막으로 받은 목록을 보여 준다.
             urlPattern: ({ url }) => url.pathname.endsWith('/data/notices.json'),
             handler: 'NetworkFirst',

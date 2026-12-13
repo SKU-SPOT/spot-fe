@@ -1,4 +1,4 @@
-import { DEPARTMENTS, GRADES, KEYWORDS, SEMESTERS } from '../../constants/options'
+import { useOptions } from '../../data/queries'
 import type { Profile } from '../../types/profile'
 import Chip from '../ui/Chip'
 import Select from '../ui/Select'
@@ -13,6 +13,7 @@ const NONE = ''
 const toNumber = (v: string) => (v === NONE ? null : Number(v))
 
 export default function ProfileForm({ value, onChange }: Props) {
+  const { keywords, departments, grades, semesters } = useOptions()
   const toggle = (keyword: string) =>
     onChange({
       ...value,
@@ -26,7 +27,7 @@ export default function ProfileForm({ value, onChange }: Props) {
       <fieldset>
         <legend className="mb-3 text-section font-bold">관심 키워드</legend>
         <div className="flex flex-wrap gap-2">
-          {KEYWORDS.map((k) => (
+          {keywords.map((k) => (
             <Chip
               key={k}
               label={k}
@@ -42,7 +43,7 @@ export default function ProfileForm({ value, onChange }: Props) {
         value={value.department ?? NONE}
         options={[
           { value: NONE, label: '선택 안 함' },
-          ...DEPARTMENTS.map((d) => ({ value: d, label: d })),
+          ...departments.map((d) => ({ value: d, label: d })),
         ]}
         onChange={(v) => onChange({ ...value, department: v === NONE ? null : v })}
       />
@@ -53,7 +54,7 @@ export default function ProfileForm({ value, onChange }: Props) {
           value={value.grade === null ? NONE : String(value.grade)}
           options={[
             { value: NONE, label: '선택 안 함' },
-            ...GRADES.map((g) => ({ value: String(g), label: `${g}학년` })),
+            ...grades.map((g) => ({ value: String(g), label: `${g}학년` })),
           ]}
           onChange={(v) => onChange({ ...value, grade: toNumber(v) })}
         />
@@ -62,7 +63,7 @@ export default function ProfileForm({ value, onChange }: Props) {
           value={value.semester === null ? NONE : String(value.semester)}
           options={[
             { value: NONE, label: '선택 안 함' },
-            ...SEMESTERS.map((s) => ({ value: String(s), label: `${s}학기` })),
+            ...semesters.map((s) => ({ value: String(s), label: `${s}학기` })),
           ]}
           onChange={(v) => onChange({ ...value, semester: toNumber(v) })}
         />

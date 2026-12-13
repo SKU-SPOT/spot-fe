@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { KEYWORDS } from '../../constants/options'
+import { useOptions } from '../../data/queries'
 import type { NoticeFilters, ScopeFilter } from '../../rules/filter'
 import Chip from '../ui/Chip'
 
@@ -17,6 +17,7 @@ const SCOPES: { value: ScopeFilter; label: string }[] = [
 ]
 
 export default function NoticeToolbar({ filters, onChange, showCategories }: Props) {
+  const { keywords } = useOptions()
   const [open, setOpen] = useState(false)
   const activeCount =
     filters.categories.length + Number(filters.hideRestricted) + Number(filters.showClosed)
@@ -84,7 +85,7 @@ export default function NoticeToolbar({ filters, onChange, showCategories }: Pro
             <fieldset>
               <legend className="mb-2 text-body font-medium">분야</legend>
               <div className="flex flex-wrap gap-2">
-                {KEYWORDS.map((k) => (
+                {keywords.map((k) => (
                   <Chip
                     key={k}
                     label={k}
