@@ -1,8 +1,10 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { fetchRecentAlerts } from '../api/alerts'
 import { fetchMeta, fetchOptions } from '../api/common'
 import { fetchNotice, fetchNoticePage, fetchRecommended, fetchSeries } from '../api/notices'
 import type { Page } from '../api/types'
 import type { NoticeFilters } from '../rules/filter'
+import type { AlertSettings } from '../stores/profileStore'
 import type { Profile } from '../types/profile'
 import { DEPARTMENTS, GRADES, KEYWORDS, SEMESTERS } from '../constants/options'
 import { fetchNotices } from './notices'
@@ -95,5 +97,17 @@ export function useNoticeSeries(id: string, enabled: boolean) {
     queryFn: () => fetchSeries(id),
     staleTime: STALE_TIME,
     enabled,
+  })
+}
+
+/** 내 조건으로 서버가 계산한 최근 7일 알림 */
+export function useRecentAlerts(
+  profile: Profile,
+  settings: Pick<AlertSettings, 'newNotice' | 'deadline3' | 'deadline1'>,
+) {
+  return useQuery({
+    queryKey: ['alerts', 'recent', profile, settings],
+    queryFn: () => fetchRecentAlerts(profile, settings),
+    staleTime: STALE_TIME,
   })
 }
