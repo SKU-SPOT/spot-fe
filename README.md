@@ -1,19 +1,53 @@
 # SPOT
 
-서경대학교 공지와 비교과 프로그램을 내 학과·학년·관심사에 맞춰 모아 보는 웹앱입니다.
+서경대학교 공지와 비교과 프로그램을 내 학과·학년·관심 분야에 맞춰 모아 보고, 마감을 놓치지 않게 알려 주는 모바일 웹앱입니다.
+
+- 서비스: https://spot-sepia-seven.vercel.app
+- 백엔드(크롤러, 분야 분석, API): [SKU-SPOT/spot-be](https://github.com/SKU-SPOT/spot-be)
+
+로그인 없이 쓰고, 내 조건과 관심 분야는 기기에 저장합니다. 홈 화면에 추가하면 앱처럼 쓸 수 있고, 아이폰은 홈 화면에 추가해야 알림을 받을 수 있습니다(iOS 16.4 이상).
 
 ## 주요 기능
 
-- **관심 분야**: 취업·진로, IT·AI·데이터, 학습·자격 같은 분야를 고르면 관련 공지를 먼저 보여 줍니다. 분야는 공지 분석 결과의 주 분야(7개)이고, 분류 결과가 적재되기 전에는 전체 공지를 마감순으로 보여 줍니다.
-- **내 조건**: 학과, 학년, 학기를 저장해 두면 지원할 수 없는 공지를 걸러 줍니다.
-- **공지 목록·상세**: 교내·외부로 나눠 보고, 모집 대상, 모집 기간, 운영 기간, 문의, 첨부파일을 확인한 뒤 원본 공지로 바로 이동할 수 있습니다.
-- **알림**: 새 공지, 마감 3일 전, 마감 1일 전에 알려 줍니다.
+| 화면      | 기능                                                                                                           |
+| --------- | -------------------------------------------------------------------------------------------------------------- |
+| 첫 방문   | 학과·학년·학기와 관심 분야를 골라 저장                                                                         |
+| 공지 목록 | 내 관심 분야 공지와 다른 공지를 나눠 보여 줌. 검색, 교내·외부, 분야, 지원할 수 없는 공지 숨기기, 마감순·최신순 |
+| 공지 상세 | 모집 대상, 모집·운영 기간, 문의, 첨부파일, 같은 활동의 다른 회차, 원본 공지 링크                               |
+| 알림      | 새 공지, 마감 3일 전, 마감 1일 전 푸시 알림. 최근 7일 알림 목록, 시험 알림                                     |
+| 내 조건   | 학과·학년·학기, 관심 분야, 받을 알림 종류 변경                                                                 |
 
-로그인은 없고 설정은 브라우저에 저장됩니다. 홈 화면에 추가하면 앱처럼 쓸 수 있습니다. 아이폰은 홈 화면에 추가해야 알림을 받을 수 있습니다(iOS 16.4 이상).
+관심 분야는 공지 분석 결과의 주 분야 7개(취업·진로, IT·AI·데이터, 경영·경제·창업, 문화·예술·미디어, 사회·봉사·글로벌, 학습·자격, 상담·심리·건강)입니다.
+
+## 기술 스택
+
+| 구분        | 기술                                  | 쓰임                                                |
+| ----------- | ------------------------------------- | --------------------------------------------------- |
+| 언어·빌드   | TypeScript 6, Vite 8                  | 타입 검사, 개발 서버, 번들링                        |
+| UI          | React 19, React Router 8              | 화면 구성, 주소별 화면 전환                         |
+| 스타일      | Tailwind CSS 4                        | 스타일링. 색상은 `src/index.css`의 테마 토큰만 사용 |
+| 서버 데이터 | TanStack Query 5                      | API 조회, 캐시, 로딩·에러 상태                      |
+| 기기 저장   | Zustand 5 (`persist`)                 | 내 조건, 관심 분야, 알림 설정을 localStorage에 저장 |
+| PWA·알림    | vite-plugin-pwa 2 (Workbox), Push API | 홈 화면 설치, 서비스 워커, 웹 푸시 수신             |
+| 품질        | ESLint 10, Prettier 3, Vitest 5       | 린트, 서식, 표시 규칙 테스트                        |
+| 배포        | Vercel                                | `main` 브랜치 자동 배포                             |
+
+## 전체 구성
+
+```mermaid
+flowchart LR
+  FE["spot-fe<br/>React PWA · Vercel"] -- "REST /api/v1" --> API["spot-be API<br/>FastAPI · Render"]
+  API --> DB[("PostgreSQL<br/>Neon")]
+  CSV["programs.csv<br/>크롤러 수집본"] -- "공지 적재<br/>GitHub Actions" --> DB
+  JOB["알림 발송<br/>매일 09:00 · GitHub Actions"] --> DB
+  JOB -- "Web Push" --> FE
+```
+
+필터, 추천, 알림 대상 판단은 서버가 하고, 프론트는 D-day·기간 문구·정보 상태 같은 표시 규칙만 가집니다. 학과·학년을 보내면 공지마다 대상 제한 여부(`match`)가 함께 옵니다.
 
 ## 정보 표시 기준
 
-공지 데이터는 [spot-be](https://github.com/SKU-SPOT/spot-be) API에서 받습니다. 크롤러가 모은 `programs.csv`를 서버가 정리해 내려 줍니다. 원문에 없는 내용은 채우지 않습니다.
+원문에 없는 내용은 채우지 않습니다.
 
 | 상태          | 의미                                        | 표시                |
 | ------------- | ------------------------------------------- | ------------------- |
@@ -29,21 +63,13 @@
 - 신청 방법과 혜택은 수집하지 않으므로 원본 공지에서 확인하도록 안내합니다.
 - 모든 공지에 원본 링크를 붙입니다.
 
-## 기술 스택
-
-- React 19, TypeScript, Vite
-- React Router
-- Tailwind CSS 4
-- TanStack Query (API 데이터), Zustand (내 조건·키워드 저장)
-- vite-plugin-pwa (설치, 푸시 알림)
-- ESLint, Prettier, Vitest
-
 ## 시작하기
 
 Node.js 20.19 이상 또는 22.12 이상이 필요합니다.
 
 ```bash
 npm install
+cp .env.example .env
 npm run dev
 ```
 
@@ -57,27 +83,23 @@ npm run dev
 | `npm run format:check` | 서식 검사            |
 | `npm run test`         | Vitest 테스트        |
 
+### 환경 변수
+
+로컬에서 API 서버(spot-be/api)를 띄웠다면 `VITE_API_URL`에 `http://localhost:8000/api/v1`을 넣습니다.
+
+| 이름                    | 설명                                                                |
+| ----------------------- | ------------------------------------------------------------------- |
+| `VITE_API_URL`          | SPOT API 주소. `/api/v1`까지 적습니다                               |
+| `VITE_VAPID_PUBLIC_KEY` | 웹 푸시 VAPID 공개 키. API의 `SPOT_VAPID_PRIVATE_KEY`와 한 쌍입니다 |
+
 ## API
 
-공지와 알림은 spot-be API(`VITE_API_URL`)에서 받습니다.
-
-| 화면                        | API                                                                    |
-| --------------------------- | ---------------------------------------------------------------------- |
-| 공지 목록                   | `/notices` (검색·필터·페이지), `/notices/recommended` (내 키워드 공지) |
-| 공지 상세                   | `/notices/{id}`, `/notices/{id}/series`                                |
-| 알림                        | `/alerts/recent`, `/push/subscriptions`, `/push/test`                  |
-| 첫 방문, 내 조건, 목록 상단 | `/options`, `/meta`                                                    |
-
-필터·추천·알림 대상 판단은 서버가 하고, 프론트는 D-day·기간 문구 같은 표시 규칙만 가집니다. 학과·학년을 보내면 공지마다 대상 제한 여부(`match`)가 함께 옵니다.
-
-## 환경 변수
-
-`.env.example`을 복사해 `.env`를 만듭니다. 로컬에서 API 서버(spot-be/api)를 띄웠다면 `http://localhost:8000/api/v1`을 넣습니다.
-
-| 이름                    | 설명                                                                               |
-| ----------------------- | ---------------------------------------------------------------------------------- |
-| `VITE_API_URL`          | SPOT API 주소. `/api/v1`까지 적습니다 (예: `https://spot-api.onrender.com/api/v1`) |
-| `VITE_VAPID_PUBLIC_KEY` | 웹 푸시 VAPID 공개 키                                                              |
+| 화면                        | API                                                                       |
+| --------------------------- | ------------------------------------------------------------------------- |
+| 공지 목록                   | `/notices` (검색·필터·페이지), `/notices/recommended` (내 관심 분야 공지) |
+| 공지 상세                   | `/notices/{id}`, `/notices/{id}/series`                                   |
+| 알림                        | `/alerts/recent`, `/push/subscriptions`, `/push/test`                     |
+| 첫 방문, 내 조건, 목록 상단 | `/options`, `/meta`                                                       |
 
 ## 배포
 
@@ -86,28 +108,34 @@ npm run dev
 - 빌드 `npm run build`, 결과 폴더 `dist`
 - 어느 주소로 들어와도 앱이 열리도록 모든 경로를 `index.html`로 보냅니다.
 - 서비스 워커(`sw.js`, `push-sw.js`)는 새 버전을 바로 받도록 캐시하지 않습니다.
-- Vercel 프로젝트 환경 변수에 `VITE_API_URL`, `VITE_VAPID_PUBLIC_KEY`를 넣습니다. 값을 바꾸면 다시 배포해야 반영됩니다.
-- 배포한 주소는 API의 `SPOT_CORS_ORIGINS`에 넣어야 푸시 구독 요청이 막히지 않습니다.
+- Vercel 환경 변수에 `VITE_API_URL`, `VITE_VAPID_PUBLIC_KEY`를 넣습니다. 값을 바꾸면 다시 배포해야 반영됩니다.
+- 배포한 주소는 API의 `SPOT_CORS_ORIGINS`에 넣어야 요청이 막히지 않습니다.
 
 ## 폴더 구조
 
 ```
 src/
-├─ app/          # 라우터, 앱 설정
-├─ pages/        # 화면 단위 컴포넌트
-├─ components/   # 공통 컴포넌트
-├─ api/        # API 요청 함수와 응답 타입
-├─ rules/        # 마감 표시, 정보 상태 같은 표시 규칙
-├─ data/
-│  └─ queries.ts # API 조회 훅 (TanStack Query)
-├─ stores/       # Zustand 스토어
+├─ app/          # 라우터, 공통 레이아웃, 첫 방문 확인
+├─ pages/        # 화면 (공지 목록·상세, 알림, 내 조건, 첫 방문)
+├─ components/   # 공지·알림·내 조건 화면 부품과 공통 UI
+├─ api/          # API 요청 함수와 응답 타입
+├─ data/         # API 조회 훅 (TanStack Query)
+├─ hooks/        # 필터 URL 쿼리, 푸시 권한·구독 동기화
+├─ lib/          # 푸시 구독, 기기 판별
+├─ rules/        # D-day, 기간 문구, 정보 상태 같은 표시 규칙
+├─ stores/       # Zustand 스토어 (내 조건, 관심 분야, 알림 설정)
+├─ constants/    # 알림 종류, 선택지 기본값
 ├─ types/
 └─ index.css     # Tailwind, 색상 토큰
+public/
+└─ push-sw.js    # 푸시 수신, 알림 클릭 처리
 ```
 
 D-day, 기간 문구, 정보 상태 문구는 `rules/`에서만 만들고 컴포넌트는 결과만 받아서 그립니다.
 
-## 브랜치
+## 개발 규칙
+
+### 브랜치
 
 | 브랜치                   | 용도                                      |
 | ------------------------ | ----------------------------------------- |
@@ -117,25 +145,13 @@ D-day, 기간 문구, 정보 상태 문구는 `rules/`에서만 만들고 컴포
 | `api/#이슈번호/명칭`     | 데이터 통신, API 연동, 비즈니스 로직      |
 | `setting/#이슈번호/명칭` | 설정, 의존성, 문서                        |
 
-예: `ui/#12/notice-list`, `api/#45/fetch-notices`
+작업 흐름: 이슈 생성 → 최신 `develop`에서 브랜치 → `develop`으로 PR → 병합 후 브랜치 삭제. 배포할 때는 `develop`에서 `main`으로 PR을 올립니다.
 
-### 작업 흐름
-
-1. 이슈 생성
-2. 최신 `develop`에서 브랜치 생성
-3. 작업 후 `develop`으로 PR
-4. 리뷰 후 `develop`에 병합
-5. 병합한 브랜치 삭제
-
-배포할 때는 `develop`에서 `main`으로 PR을 올립니다.
-
-## 커밋 메시지
+### 커밋 메시지
 
 ```
 <이모지> <타입>: <내용>
-```
 
-```
 ✨ Feat: 공지 목록 화면 추가
 🐛 Fix: 기한 없는 공지에 D-day가 뜨는 문제 수정
 ```
@@ -157,32 +173,15 @@ D-day, 기간 문구, 정보 상태 문구는 `rules/`에서만 만들고 컴포
 | 🔥     | Remove            | 파일 삭제만 한 경우                     |
 | ⏪️     | Revert            | 이전 버전으로 되돌림                    |
 
-- 내용은 한국어로 짧게 씁니다.
-- 커밋 하나에는 한 가지 작업만 담습니다.
-- 이슈와 PR 제목도 같은 형식을 씁니다.
+내용은 한국어로 짧게 쓰고, 커밋 하나에는 한 가지 작업만 담습니다. 이슈와 PR 제목도 같은 형식을 씁니다.
 
-## 코드 규칙
+### 코드 규칙
 
-- 서식은 Prettier 설정을 따릅니다. 커밋 전에 `lint`, `format:check`, `build`가 통과해야 합니다.
-- 컴포넌트는 PascalCase(`NoticeCard.tsx`), 함수와 변수는 camelCase, 상수는 UPPER_SNAKE_CASE를 씁니다.
-- 훅은 `useNotices`, 스토어는 `useProfileStore`처럼 이름을 짓습니다.
-- 색은 `index.css`의 테마 토큰(`bg-primary`, `text-text-sub`, `text-urgent` 등)만 씁니다. `bg-[#247857]`처럼 색 코드를 직접 쓰지 않습니다.
-- `text-urgent`는 마감 3일 이내 표시에만 씁니다.
-- API 데이터는 TanStack Query로만 다루고 Zustand에 복사하지 않습니다. Zustand에는 내 조건, 키워드, 알림 설정처럼 기기에 저장할 값만 둡니다.
+- 커밋 전에 `lint`, `format:check`, `build`가 통과해야 합니다.
+- 컴포넌트는 PascalCase(`NoticeCard.tsx`), 함수와 변수는 camelCase, 상수는 UPPER_SNAKE_CASE를 씁니다. 훅은 `useNotices`, 스토어는 `useProfileStore`처럼 이름을 짓습니다.
+- 색은 테마 토큰(`bg-primary`, `text-text-sub`, `text-urgent` 등)만 쓰고, `text-urgent`는 마감 3일 이내 표시에만 씁니다.
+- API 데이터는 TanStack Query로만 다루고 Zustand에 복사하지 않습니다. Zustand에는 기기에 저장할 값만 둡니다.
 - 검색어와 필터는 URL 쿼리에 둡니다.
-- 정보 상태는 아래 타입을 씁니다.
-
-  ```ts
-  type InfoStatus = 'provided' | 'missing' | 'notApplicable' | 'unverified'
-  ```
-
+- 정보 상태는 `'provided' | 'missing' | 'notApplicable' | 'unverified'` 타입을 씁니다.
 - API 호출은 `api/`의 함수로만 하고, 조건을 주소로 바꾸는 함수는 테스트합니다.
 - 버튼은 `<button>`, 링크는 `<a>`를 쓰고 키보드로도 모든 기능을 쓸 수 있게 합니다.
-
-## 팀
-
-| 이름   | 담당                            |
-| ------ | ------------------------------- |
-| 목진   | 공지·비교과 크롤링              |
-| 상혁   | 학과·학년·분야 분류             |
-| 양희창 | 프론트엔드, 신청 정보 품질 검토 |
