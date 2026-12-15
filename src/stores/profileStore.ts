@@ -37,11 +37,25 @@ const initialAlerts: AlertSettings = {
 
 const known = new Set<string>(KEYWORDS)
 
-/** 저장된 값을 지금 버전에 맞춘다. 2에서 없어진 키워드는 지운다. */
+/**
+ * 3에서 관심 분야를 분석 분야 이름으로 바꿨다. 옛 이름은 가장 가까운 분야로 옮기고,
+ * 공모전·FYP처럼 분야가 아닌 활동 유형은 맞는 분야가 없어 지운다.
+ */
+const RENAMED: Record<string, string[]> = {
+  '자격증·어학': ['학습·자격'],
+  '학습·독서': ['학습·자격'],
+  '상담·심리': ['상담·심리·건강'],
+  봉사: ['사회·봉사·글로벌'],
+  '해외 연수': ['사회·봉사·글로벌'],
+  'AI·창업': ['IT·AI·데이터', '경영·경제·창업'],
+}
+
+/** 저장된 값을 지금 버전에 맞춘다. 옛 키워드는 새 이름으로 옮기고, 없는 키워드는 지운다. */
 export function migrateProfile(state: unknown, version: number) {
   const s = state as { keywords?: string[] }
-  if (version < 2 && s.keywords) return { ...s, keywords: s.keywords.filter((k) => known.has(k)) }
-  return s
+  if (version >= 3 || !s.keywords) return s
+  const keywords = s.keywords.flatMap((k) => RENAMED[k] ?? [k]).filter((k) => known.has(k))
+  return { ...s, keywords: [...new Set(keywords)] }
 }
 
 export const useProfileStore = create<ProfileState>()(
@@ -63,7 +77,7 @@ export const useProfileStore = create<ProfileState>()(
     }),
     {
       name: 'spot-profile',
-      version: 2,
+      version: 3,
       migrate: migrateProfile,
       partialize: ({ department, grade, semester, keywords, onboarded, alerts }) => ({
         department,
