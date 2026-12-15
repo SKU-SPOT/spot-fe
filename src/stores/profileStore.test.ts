@@ -39,8 +39,18 @@ describe('useProfileStore', () => {
   })
 
   it('이전 버전에 저장된 없어진 키워드는 지운다', () => {
-    expect(migrateProfile({ keywords: ['장학금', '공모전', '근로·현장실습'] }, 1)).toEqual({
-      keywords: ['공모전'],
+    expect(migrateProfile({ keywords: ['장학금', '취업·진로', '근로·현장실습'] }, 1)).toEqual({
+      keywords: ['취업·진로'],
+    })
+  })
+
+  it('옛 관심 분야를 분석 분야 이름으로 옮긴다', () => {
+    const old = ['자격증·어학', '학습·독서', 'AI·창업', '봉사', '공모전', 'FYP', '취업·진로']
+    expect(migrateProfile({ keywords: old }, 2)).toEqual({
+      keywords: ['학습·자격', 'IT·AI·데이터', '경영·경제·창업', '사회·봉사·글로벌', '취업·진로'],
+    })
+    expect(migrateProfile({ keywords: ['IT·AI·데이터'] }, 3)).toEqual({
+      keywords: ['IT·AI·데이터'],
     })
   })
 })
